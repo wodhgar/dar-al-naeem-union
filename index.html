@@ -1,311 +1,1226 @@
-
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css">
-    <title>اتحاد دار النعيم للتنمية</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>اتحاد دار النعيم للتنمية | معاً من أجل التنمية</title>
+
+<meta name="description" content="الموقع الرسمي لاتحاد دار النعيم للتنمية بشرق سنار. أخبار القرية ومشروعاتها والتبرعات وغرف التواصل والمنتديات.">
+<meta name="keywords" content="اتحاد دار النعيم للتنمية، دار النعيم، شرق سنار، التنمية المجتمعية، تبرعات">
+<meta name="author" content="اتحاد دار النعيم للتنمية">
+<meta name="theme-color" content="#0d5c28">
+<meta name="robots" content="index, follow">
+
+<!-- خط عربي عصري من Google Fonts -->
+<link rel="preconnect" href="https://googleapis.com">
+<link rel="preconnect" href="https://gstatic.com" crossorigin>
+<link href="https://googleapis.com" rel="stylesheet">
+
+<style>
+:root {
+    --green: #0d5c28;
+    --dark: #09421c;
+    --deep: #062e13;
+    --light: #eaf5ee;
+    --pale: #f6faf7;
+    --gold: #d8ad55;
+    --gold-dark: #b98d34;
+    --text: #1f2e24;
+    --muted: #55685c;
+    --white: #ffffff;
+    --border: #d5e4da;
+    --shadow: 0 6px 24px rgba(13, 92, 40, 0.08);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Cairo', Tahoma, Arial, sans-serif;
+    background: #f3f8f4;
+    color: var(--text);
+    line-height: 1.8;
+    font-size: 17px;
+}
+
+a {
+    transition: all 0.25s ease;
+}
+
+button, input {
+    font: inherit;
+}
+
+.container {
+    width: min(1200px, 94%);
+    margin: auto;
+}
+
+/* الشريط العلوي الموحد */
+.top-banner {
+    background: linear-gradient(90deg, var(--deep), var(--green));
+    color: var(--white);
+    padding: 9px 15px;
+    font-size: 15px;
+    border-bottom: 2px solid var(--gold);
+}
+
+.top-banner-inner {
+    max-width: 1200px;
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.top-banner a {
+    color: #ffe29e;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.top-banner a:hover {
+    color: var(--white);
+    text-decoration: underline;
+}
+
+/* رأس الموقع */
+header {
+    background: var(--white);
+    padding: 16px 4%;
+    border-bottom: 1px solid var(--border);
+}
+
+.header-content {
+    max-width: 1200px;
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-decoration: none;
+}
+
+.logo-img {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--white);
+    box-shadow: 0 3px 12px rgba(13, 92, 40, 0.14);
+    flex-shrink: 0;
+}
+
+.logo h1 {
+    color: var(--green);
+    font-size: 25px;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.logo p {
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.header-message {
+    background: var(--light);
+    color: var(--dark);
+    border-right: 4px solid var(--gold);
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* القائمة الرئيسية المثبتة */
+nav {
+    background: var(--green);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.nav-inner {
+    max-width: 1200px;
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 8px 15px;
+    gap: 6px;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.nav-links > a,
+.dropdown summary {
+    color: var(--white);
+    text-decoration: none;
+    padding: 8px 13px;
+    display: block;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 6px;
+    list-style: none;
+}
+
+.nav-links > a:hover,
+.dropdown summary:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.dropdown {
+    position: relative;
+}
+
+.dropdown summary::-webkit-details-marker {
+    display: none;
+}
+
+.dropdown summary::after {
+    content: " ▾";
+    font-size: 13px;
+}
+
+.dropdown-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 220px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.15);
+    z-index: 1100;
+}
+
+.dropdown[open] .dropdown-menu {
+    display: block;
+}
+
+.dropdown-menu a {
+    display: block;
+    padding: 9px 12px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 6px;
+}
+
+.dropdown-menu a:hover {
+    background: var(--light);
+    color: var(--green);
+}
+
+/* زر التبرع البارز في القائمة */
+.nav-donate-btn {
+    background: var(--gold);
+    color: var(--deep);
+    text-decoration: none;
+    padding: 8px 18px;
+    border-radius: 7px;
+    font-size: 15px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.nav-donate-btn:hover {
+    background: var(--white);
+    color: var(--green);
+}
+
+/* الواجهة الرئيسية */
+.hero {
+    background: linear-gradient(135deg, var(--deep) 0%, var(--green) 100%);
+    color: var(--white);
+    text-align: center;
+    padding: 65px 18px 80px;
+    border-bottom: 5px solid var(--gold);
+}
+
+.hero-content {
+    max-width: 850px;
+    margin: auto;
+}
+
+.hero-label {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 30px;
+    padding: 5px 20px;
+    margin-bottom: 16px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.hero h2 {
+    font-size: 40px;
+    font-weight: 800;
+    margin-bottom: 14px;
+    line-height: 1.3;
+}
+
+.hero p {
+    font-size: 19px;
+    color: #e8f5ec;
+    margin-bottom: 28px;
+    max-width: 720px;
+    margin-inline: auto;
+}
+
+.hero-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.btn-primary {
+    background: var(--gold);
+    color: var(--deep);
+    text-decoration: none;
+    padding: 12px 28px;
+    border-radius: 8px;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.btn-primary:hover {
+    background: var(--white);
+    transform: translateY(-2px);
+}
+
+.btn-secondary {
+    background: transparent;
+    color: var(--white);
+    border: 2px solid rgba(255, 255, 255, 0.75);
+    text-decoration: none;
+    padding: 10px 26px;
+    border-radius: 8px;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: var(--white);
+}
+
+/* شريط الإحصائيات */
+.stats-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 15px;
+    margin-top: -40px;
+    margin-bottom: 28px;
+    position: relative;
+    z-index: 10;
+}
+
+.stat-item {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-bottom: 4px solid var(--green);
+    border-radius: 12px;
+    padding: 18px 15px;
+    text-align: center;
+    box-shadow: var(--shadow);
+}
+
+.stat-number {
+    display: block;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--green);
+    line-height: 1.2;
+}
+
+.stat-label {
+    font-size: 15px;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+/* المحتوى */
+main {
+    padding-bottom: 45px;
+}
+
+.section {
+    background: var(--white);
+    padding: 26px;
+    margin-bottom: 26px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.section-title {
+    background: linear-gradient(90deg, var(--light), #f9fcfa);
+    color: var(--dark);
+    font-size: 23px;
+    font-weight: 800;
+    margin: -26px -26px 22px;
+    padding: 14px 22px;
+    border-right: 6px solid var(--gold);
+    border-bottom: 1px solid var(--border);
+}
+
+.section-description {
+    color: var(--muted);
+    margin-top: -10px;
+    margin-bottom: 20px;
+    font-size: 16px;
+}
+
+/* قسم التبرعات البارز */
+.donation-spotlight {
+    background: linear-gradient(135deg, #09421c 0%, #0d5c28 100%);
+    color: var(--white);
+    border: 2px solid var(--gold);
+    border-radius: 16px;
+    padding: 30px;
+    margin-bottom: 28px;
+    box-shadow: 0 10px 30px rgba(9, 66, 28, 0.16);
+}
+
+.donation-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 28px;
+    align-items: center;
+}
+
+.donation-badge {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--deep);
+    font-size: 14px;
+    font-weight: 800;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+}
+
+.donation-spotlight h2 {
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 10px;
+    color: var(--white);
+}
+
+.donation-spotlight p {
+    color: #e4f3e8;
+    font-size: 16px;
+    margin-bottom: 18px;
+}
+
+.donation-ways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.donation-ways span {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.donation-card-box {
+    background: var(--white);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 22px;
+    text-align: center;
+}
+
+.donation-card-box h3 {
+    color: var(--green);
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.progress-wrap {
+    background: var(--light);
+    border-radius: 20px;
+    height: 14px;
+    overflow: hidden;
+    margin: 14px 0 8px;
+    border: 1px solid var(--border);
+}
+
+.progress-fill {
+    background: linear-gradient(90deg, var(--green), var(--gold));
+    height: 100%;
+    width: 68%;
+    border-radius: 20px;
+}
+
+.progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 18px;
+}
+
+.donate-cta-full {
+    display: block;
+    width: 100%;
+    background: var(--green);
+    color: var(--white);
+    text-decoration: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.donate-cta-full:hover {
+    background: var(--dark);
+}
+
+/* البحث والأخبار */
+.tools-row {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 16px;
+    margin-bottom: 26px;
+}
+
+.search-box {
+    display: flex;
+    gap: 8px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    box-shadow: var(--shadow);
+}
+
+.search-box input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    font-size: 15px;
+}
+
+.search-box button {
+    background: var(--green);
+    color: var(--white);
+    border: none;
+    padding: 7px 20px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.news-bar {
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+}
+
+.news-label {
+    background: var(--green);
+    color: var(--white);
+    padding: 12px 16px;
+    white-space: nowrap;
+    font-weight: 700;
+    font-size: 15px;
+}
+
+.news-track {
+    padding: 10px 14px;
+    font-size: 15px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.news-track a {
+    color: var(--green);
+    text-decoration: none;
+    font-weight: 700;
+}
+
+/* البطاقات */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+}
+
+.card {
+    background: var(--pale);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px 18px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 22px rgba(13, 92, 40, 0.1);
+    border-color: var(--green);
+}
+
+.symbol {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--light);
+    color: var(--green);
+    display: grid;
+    place-items: center;
+    font-size: 30px;
+    margin-bottom: 14px;
+}
+
+.card h3 {
+    color: var(--green);
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.card p {
+    color: var(--muted);
+    font-size: 15px;
+    flex: 1;
+}
+
+.card a {
+    display: inline-block;
+    margin-top: 16px;
+    background: var(--green);
+    color: var(--white);
+    text-decoration: none;
+    padding: 8px 20px;
+    border-radius: 7px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.card a:hover {
+    background: var(--dark);
+}
+
+/* قوائم المحتوى */
+.content-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 16px;
+}
+
+.list-item {
+    border: 1px solid var(--border);
+    background: var(--pale);
+    border-radius: 10px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+}
+
+.list-item h3 {
+    color: var(--green);
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+
+.list-item p {
+    font-size: 15px;
+    color: var(--muted);
+    flex: 1;
+}
+
+.meta {
+    display: block;
+    font-size: 13px;
+    color: #788a7f;
+    margin-top: 10px;
+}
+
+.list-item a {
+    display: inline-block;
+    margin-top: 8px;
+    color: var(--green);
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 15px;
+}
+
+.list-item a:hover {
+    color: var(--gold-dark);
+}
+
+/* التواصل وواتساب */
+.community-connect {
+    background: linear-gradient(120deg, var(--light), #f8fbf9);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 20px;
+    text-align: center;
+    margin-bottom: 26px;
+}
+
+.community-connect h2 {
+    color: var(--green);
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.community-connect p {
+    color: var(--muted);
+    font-size: 16px;
+    margin-bottom: 18px;
+}
+
+.whatsapp-button {
+    display: inline-block;
+    background: #168b50;
+    color: var(--white);
+    text-decoration: none;
+    padding: 11px 26px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 16px;
+}
+
+.whatsapp-button:hover {
+    background: var(--dark);
+}
+
+/* الإعلانات (في أسفل الصفحة) */
+.ads-box {
+    border: 2px dashed #b9cdbd;
+    background: var(--pale);
+    border-radius: 11px;
+    text-align: center;
+    padding: 22px;
+}
+
+.ads-box h3 {
+    color: var(--green);
+    font-size: 20px;
+    margin-bottom: 6px;
+}
+
+.ads-box p {
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 14px;
+}
+
+.about-link {
+    display: inline-block;
+    background: var(--green);
+    color: var(--white);
+    text-decoration: none;
+    padding: 8px 20px;
+    border-radius: 7px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+/* التذييل */
+footer {
+    background: var(--deep);
+    color: var(--white);
+    padding: 40px 5% 20px;
+}
+
+.footer-content {
+    max-width: 1200px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 28px;
+}
+
+footer h3 {
+    color: var(--gold);
+    margin-bottom: 12px;
+    font-size: 19px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+    padding-bottom: 8px;
+}
+
+footer p {
+    color: #dce8df;
+    font-size: 15px;
+}
+
+footer a {
+    color: #dce8df;
+    text-decoration: none;
+    display: block;
+    margin: 7px 0;
+    font-size: 15px;
+}
+
+footer a:hover {
+    color: var(--gold);
+    padding-right: 5px;
+}
+
+.copyright {
+    text-align: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    margin-top: 28px;
+    padding-top: 16px;
+    font-size: 14px;
+    color: #bfd1c5;
+}
+
+/* العودة للأعلى */
+.back-top {
+    position: fixed;
+    bottom: 20px;
+    left: 18px;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--green);
+    color: var(--white);
+    text-decoration: none;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    z-index: 150;
+}
+
+.back-top:hover {
+    background: var(--gold);
+    color: var(--deep);
+}
+
+/* التجاوب مع الشاشات المتوسطة والصغيرة */
+@media (max-width: 850px) {
+    .donation-grid,
+    .tools-row {
+        grid-template-columns: 1fr;
+    }
+
+    .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .header-message {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+@media (max-width: 600px) {
+    .top-banner-inner {
+        justify-content: center;
+        text-align: center;
+    }
+
+    .logo-img {
+        width: 62px;
+        height: 62px;
+    }
+
+    .logo h1 {
+        font-size: 21px;
+    }
+
+    .hero {
+        padding: 48px 15px 65px;
+    }
+
+    .hero h2 {
+        font-size: 30px;
+    }
+
+    .hero p {
+        font-size: 16px;
+    }
+
+    .nav-inner {
+        justify-content: center;
+    }
+
+    .nav-donate-btn {
+        width: 100%;
+        justify-content: center;
+        margin-top: 4px;
+    }
+
+    .stats-bar {
+        grid-template-columns: repeat(2, 1fr);
+        margin-top: -30px;
+    }
+
+    .donation-spotlight {
+        padding: 20px;
+    }
+
+    .donation-spotlight h2 {
+        font-size: 23px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+}
+</style>
 </head>
 
-<body>
+<body id="top">
 
-    <header>
-        <h1>اتحاد دار النعيم للتنمية</h1>
-        <p>قرية دار النعيم - شرق سنار</p>
-    </header>
+<!-- الشريط العلوي المدمج -->
+<div class="top-banner">
+    <div class="top-banner-inner">
+        <span>أهلاً بكم في الموقع الرسمي لاتحاد دار النعيم للتنمية</span>
+        <a href="donations.html">❤️ ساهم في دعم مشروعات القرية الآن ←</a>
+    </div>
+</div>
 
-    <nav>
-
-        <a href="index.html">الرئيسية</a>
-
-        <details class="dropdown">
-            <summary>عن الاتحاد</summary>
-            <div class="dropdown-menu">
-                <a href="about.html">نبذة عن الاتحاد</a>
-                <a href="#">الرؤية والرسالة</a>
-                <a href="#">أهداف الاتحاد</a>
+<!-- رأس الموقع -->
+<header>
+    <div class="header-content">
+        <a href="index.html" class="logo">
+            <!-- تأكد من وضع صورة الشعار بنفس الاسم logo.png -->
+            <img src="logo.png" alt="شعار اتحاد دار النعيم للتنمية" class="logo-img">
+            <div>
+                <h1>اتحاد دار النعيم للتنمية</h1>
+                <p>منصة التواصل والتنمية المجتمعية — شرق سنار</p>
             </div>
-        </details>
+        </a>
 
-        
-        <details class="dropdown">
-        <summary>الإدارة</summary>
-        <div class="dropdown-menu">
-        <a href="management.html">المكتب التنفيذي</a>
-        <a href="structure.html_.html">الهيكل التنظيمي</a>
-        <a href="#">اللجان</a>
+        <div class="header-message">
+            معاً من أجل الوحدة والتعاون والتنمية
         </div>
-        </details>
-        
+    </div>
+</header>
 
-       
-       <details class="dropdown">
-       <summary>المشروعات</summary>
-       <div class="dropdown-menu">
-       <a href="projects.html_.html">المشروعات والإنجازات</a>
-       <a href="#">مشروعات التنمية</a>
-       <a href="#">مشروعات التعليم</a>
-       <a href="#">مشروعات الصحة</a>
-       <a href="#">مشروعات المياه</a>
-       </div>
-       </details>
-       
+<!-- القائمة الرئيسية المختصرة والمثبتة -->
+<nav>
+    <div class="nav-inner">
+        <div class="nav-links">
+            <a href="index.html">الرئيسية</a>
 
-      <a href="news.html">الأخبار والإعلانات</a>
-      
-      <a href="rooms.html">الغرف</a>
-      
-      <a href="forums.html">المنتديات</a>
-      
-      <a href="contact.html">اتصل بنا</a>
-    </nav>
+            <details class="dropdown">
+                <summary>عن الاتحاد</summary>
+                <div class="dropdown-menu">
+                    <a href="about.html">نبذة عن الاتحاد</a>
+                    <a href="goals.html">الأهداف والرسالة</a>
+                    <a href="history.html">تاريخ الاتحاد</a>
+                    <a href="members.html">أعضاء الاتحاد</a>
+                    <a href="senate.html">مجلس الشيوخ</a>
+                    <a href="figures.html">شخصيات دار النعيم</a>
+                </div>
+            </details>
 
-    <section class="hero">
+            <a href="projects.html">المشروعات</a>
 
-        <h2>مرحباً بكم في موقعنا الرسمي</h2>
+            <details class="dropdown">
+                <summary>المركز الإعلامي</summary>
+                <div class="dropdown-menu">
+                    <a href="news.html">الأخبار</a>
+                    <a href="achievements.html">الإنجازات</a>
+                    <a href="gallery.html">معرض الصور والفيديو</a>
+                    <a href="ads.html">الإعلانات</a>
+                </div>
+            </details>
 
+            <details class="dropdown">
+                <summary>التواصل والمنتديات</summary>
+                <div class="dropdown-menu">
+                    <a href="rooms.html">قائمة الغرف</a>
+                    <a href="forums.html">جميع المنتديات</a>
+                    <a href="topics.html">آخر المواضيع</a>
+                    <a href="competitions.html">المسابقات والأنشطة</a>
+                </div>
+            </details>
+
+            <details class="dropdown">
+                <summary>الرياضة</summary>
+                <div class="dropdown-menu">
+                    <a href="sports.html">الرئيسية الرياضية</a>
+                    <a href="sports-news.html">أخبار الرياضة</a>
+                    <a href="sports-teams.html">الفرق الرياضية</a>
+                    <a href="sports-tournaments.html">البطولات والدورات</a>
+                    <a href="sports-talents.html">المواهب الرياضية</a>
+                </div>
+            </details>
+
+            <a href="contact.html">اتصل بنا</a>
+        </div>
+
+        <!-- زر تبرع بارز -->
+        <a href="donations.html" class="nav-donate-btn">❤️ تبرع الآن</a>
+    </div>
+</nav>
+
+<!-- الواجهة الرئيسية -->
+<section class="hero">
+    <div class="hero-content">
+        <span class="hero-label">الموقع الرسمي للاتحاد</span>
+        <h2>معاً من أجل التنمية</h2>
         <p>
-            معاً من أجل تنمية قرية دار النعيم
-            وتطوير التعليم والصحة والخدمات
-            وتعزيز وحدة أبناء القرية.
+            اتحاد دار النعيم للتنمية، مساحة تجمع أبناء القرية وتوحد جهودهم
+            من أجل الوحدة والتعاون والتكافل وخدمة المجتمع.
         </p>
-
-    </section>
-    
-    
-    <section id="public-room">
-    <h2>الغرفة العامة</h2>
-    
-    <div id="chat-box">
-    <p>مرحباً بكم في الغرفة العامة لاتحاد دار النعيم للتنمية</p>
+        <div class="hero-actions">
+            <a href="donations.html" class="btn-primary">ساهم في التنمية الآن</a>
+            <a href="projects.html" class="btn-secondary">استكشف المشروعات</a>
+        </div>
     </div>
-    
-    <div class="chat-form">
-    <input
-    type="text"
-    id="user-name"
-    placeholder="اكتب اسمك"
-    >
-    
-    <input
-    type="text"
-    id="message-input"
-    placeholder="اكتب رسالتك هنا"
-    >
-    
-    <button id="send-btn">إرسال</button>
+</section>
+
+<main class="container">
+
+    <!-- شريط الإحصائيات -->
+    <div class="stats-bar">
+        <div class="stat-item">
+            <span class="stat-number">+15</span>
+            <span class="stat-label">مشروعاً تنموياً</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number">+350</span>
+            <span class="stat-label">عضو ومساهم</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number">100%</span>
+            <span class="stat-label">شفافية مالية وتقارير</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number">24/7</span>
+            <span class="stat-label">تواصل مجتمعي مستمر</span>
+        </div>
     </div>
+
+    <!-- قسم التبرعات البارز -->
+    <section class="donation-spotlight" id="donations">
+        <div class="donation-grid">
+            <div>
+                <span class="donation-badge">بوابة العطاء والتكافل</span>
+                <h2>ساهم معنا في إعمار وتنمية دار النعيم</h2>
+                <p>
+                    مساهمتك المباشرة تدعم مشروعات المياه، التعليم، الصحة، والتكافل الاجتماعي
+                    لأهلنا في دار النعيم. كل مساهمة تصنع فرقاً حقيقياً ومستداماً.
+                </p>
+                <div class="donation-ways">
+                    <span>✓ دعم المشروعات الخدمية</span>
+                    <span>✓ كفالة الأسر المتعففة</span>
+                    <span>✓ تطوير المدارس والمراكز</span>
+                </div>
+            </div>
+
+            <div class="donation-card-box">
+                <h3>حملة دعم المشروعات الحالية</h3>
+                <p style="color: var(--muted); font-size: 14px;">نسبة التغطية المستهدفة لهذا الربع</p>
+                <div class="progress-wrap">
+                    <div class="progress-fill"></div>
+                </div>
+                <div class="progress-meta">
+                    <span>تم جمع: 68%</span>
+                    <span>الهدف: 100%</span>
+                </div>
+                <a href="donations.html" class="donate-cta-full">انتقل لصفحة التبرع والحسابات ←</a>
+            </div>
+        </div>
     </section>
-    
 
-    <footer>
-        <p>جميع الحقوق محفوظة © اتحاد دار النعيم للتنمية</p>
-    </footer>
+    <!-- البحث وآخر الأخبار -->
+    <div class="tools-row">
+        <form class="search-box" action="search.html" method="get">
+            <input type="search" name="q" placeholder="ابحث عن الأخبار والمشروعات..." aria-label="البحث في الموقع">
+            <button type="submit">بحث</button>
+        </form>
 
-    
-    <script src="script.js"></script>
-    
-    <script type="module">
-    
-    // استيراد Firebase
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-    
-    // استيراد Firestore
-    import {
-    getFirestore,
-    collection,
-    addDoc,
-    getDocs,
-    onSnapshot
-    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-    
-    // استيراد المصادقة
-    import {
-    getAuth,
-    signInAnonymously
-    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-    
-    
-    // إعدادات المشروع
-    const firebaseConfig = {
-    apiKey: "AIzaSyBO-14sgAGb9IEjW98t5EtF_-7RLMRjykg",
-    authDomain: "dar-al-naeem-union.firebaseapp.com",
-    projectId: "dar-al-naeem-union",
-    storageBucket: "dar-al-naeem-union.firebasestorage.app",
-    messagingSenderId: "65313770148",
-    appId: "1:65313770148:web:88ea9c89d91b2dada07431",
-    measurementId: "G-3521JBV1JW"
-    };
-    
-    
-    // تشغيل Firebase
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const auth = getAuth(app);
-    
-    
-    // تسجيل الدخول المجهول
-    async function startApp() {
-    
-    try {
-    
-    await signInAnonymously(auth);
-    
-    console.log("تم تسجيل الدخول المجهول بنجاح");
-    
-    // تشغيل الدردشة بعد تسجيل الدخول
-    startChat();
-    
-    } catch (error) {
-    
-    console.error("خطأ في تسجيل الدخول:", error);
-    
-    alert("تعذر تسجيل الدخول إلى الموقع");
-    
-    }
-    
-    }
-    
-    
-    // تشغيل الدردشة
-    function startChat() {
-    
-    const chatBox = document.getElementById("chat-box");
-    const sendBtn = document.getElementById("send-btn");
-    
-    // التأكد من وجود عناصر الدردشة
-    if (!chatBox || !sendBtn) {
-    console.error("لم يتم العثور على عناصر الدردشة");
-    return;
-    }
-    
-    
-    // عرض الرسائل
-    onSnapshot(collection(db, "messages"), (snapshot) => {
-    
-    chatBox.innerHTML = "";
-    
-    snapshot.forEach((doc) => {
-    
-    const data = doc.data();
-    
-    const messageDiv = document.createElement("div");
-    
-    messageDiv.style.padding = "10px";
-    messageDiv.style.margin = "8px 0";
-    messageDiv.style.background = "#ffffff";
-    messageDiv.style.borderRadius = "8px";
-    
-    const name = document.createElement("strong");
-    name.textContent = data.name || "عضو";
-    
-    const message = document.createElement("p");
-    message.textContent = data.message || "";
-    
-    const time = document.createElement("small");
-    time.textContent = data.time || "";
-    
-    messageDiv.appendChild(name);
-    messageDiv.appendChild(message);
-    messageDiv.appendChild(time);
-    
-    chatBox.appendChild(messageDiv);
-    
-    });
-    
-    }, (error) => {
-    
-    console.error("خطأ في عرض الرسائل:", error);
-    
-    });
-    
-    
-    // إرسال الرسائل
-    sendBtn.addEventListener("click", async () => {
-    
-    const name = document.getElementById("user-name").value.trim();
-    
-    const message = document.getElementById("message-input").value.trim();
-    
-    if (!name || !message) {
-    
-    alert("يرجى كتابة الاسم والرسالة");
-    
-    return;
-    
-    }
-    
-    if (!auth.currentUser) {
-    
-    alert("يرجى الانتظار حتى يتم تسجيل الدخول");
-    
-    return;
-    
-    }
-    
-    
-    try {
-    
-    await addDoc(collection(db, "messages"), {
-    
-    name: name,
-    
-    message: message,
-    
-    time: new Date().toLocaleString("ar")
-    
-    });
-    
-    alert("تم إرسال الرسالة بنجاح");
-    
-    document.getElementById("message-input").value = "";
-    
-    } catch (error) {
-    
-    console.error("خطأ في إرسال الرسالة:", error);
-    
-    alert("تعذر إرسال الرسالة");
-    
-    }
-    
-    });
-    
-    
-    // اختبار الاتصال بقاعدة البيانات
-    async function testConnection() {
-    
-    try {
-    
-    const result = await getDocs(collection(db, "messages"));
-    
-    console.log("نجح الاتصال بقاعدة البيانات");
-    
-    console.log("عدد المستندات:", result.size);
-    
-    } catch (error) {
-    
-    console.error("خطأ في الاتصال:", error);
-    
-    }
-    
-    }
-    
-    testConnection();
-    
-    console.log("تم تشغيل Firebase بنجاح");
-    
-    }
-    
-    
-    // بدء تشغيل الموقع
-    startApp();
-    
-    </script>
-    
-    
+        <div class="news-bar">
+            <div class="news-label">آخر الأخبار</div>
+            <div class="news-track" id="homeNewsTicker">
+                <a href="news.html">انطلاق حملة المساهمات لدعم المشروعات التنموية والخدمية بالقرية</a>
+            </div>
+        </div>
+    </div>
 
+    <!-- الوصول السريع -->
+    <section class="section">
+        <h2 class="section-title">الوصول السريع</h2>
+        <div class="cards">
+            <div class="card">
+                <div class="symbol">🏗️</div>
+                <h3>المشروعات</h3>
+                <p>تابع سير العمل في المشروعات التنموية والخدمية.</p>
+                <a href="projects.html">عرض المشروعات</a>
+            </div>
+
+            <div class="card">
+                <div class="symbol">💬</div>
+                <h3>الغرف</h3>
+                <p>تواصل مع أبناء القرية في غرف الحوار المباشر.</p>
+                <a href="rooms.html">استعراض الغرف</a>
+            </div>
+
+            <div class="card">
+                <div class="symbol">🗣️</div>
+                <h3>المنتديات</h3>
+                <p>شارك في النقاشات وتبادل الآراء والأفكار البناءة.</p>
+                <a href="forums.html">دخول المنتديات</a>
+            </div>
+
+            <div class="card">
+                <div class="symbol">📰</div>
+                <h3>الأخبار</h3>
+                <p>اطلع على أحدث أخبار الاتحاد والأنشطة والمستجدات.</p>
+                <a href="news.html">عرض الأخبار</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- جديد الموقع -->
+    <section class="section">
+        <h2 class="section-title">جديد الموقع والمشروعات</h2>
+        <p class="section-description">تعرف على أحدث الصفحات والإضافات والأنشطة المنشورة.</p>
+
+        <div class="content-list">
+            <article class="list-item">
+                <h3>مرحباً بكم في منصة الاتحاد</h3>
+                <p>تابعوا جديد الموقع وأقسامه المختلفة وشاركوا في بناء مجتمع متكافل.</p>
+                <span class="meta">منصة الاتحاد</span>
+                <a href="news.html">التفاصيل ←</a>
+            </article>
+
+            <article class="list-item">
+                <h3>المشروعات والإنجازات</h3>
+                <p>تعرف على المشروعات التنموية المنجزة وقيد التنفيذ في دار النعيم.</p>
+                <span class="meta">التنمية المجتمعية</span>
+                <a href="projects.html">اكتشف المشروعات ←</a>
+            </article>
+
+            <article class="list-item">
+                <h3>المقترحات والمبادرات</h3>
+                <p>لديك فكرة أو مبادرة تخدم القرية؟ شاركها مباشرة مع المكتب التنفيذي.</p>
+                <span class="meta">صوت المجتمع</span>
+                <a href="suggestions.html">أرسل مقترحك ←</a>
+            </article>
+        </div>
+    </section>
+
+    <!-- التواصل المجتمعي -->
+    <section class="community-connect">
+        <h2>انضم إلى قنوات التواصل الرسمية للاتحاد</h2>
+        <p>ابقَ على اطلاع دائم بكل جديد عبر مجموعات وقنوات التواصل الاجتماعي.</p>
+        <a href="contact.html" class="whatsapp-button">تواصل معنا وانضم للمجموعات</a>
+    </section>
+
+    <!-- الإعلانات (مؤخرة لأسفل الصفحة) -->
+    <section class="section">
+        <h2 class="section-title">الإعلانات والفعاليات</h2>
+        <div class="ads-box">
+            <h3>مساحة الإعلانات المجتمعية</h3>
+            <p>تابع أحدث الإعلانات والمناشط والفعاليات المنشورة لأبناء القرية.</p>
+            <a href="ads.html" class="about-link">جميع الإعلانات</a>
+        </div>
+    </section>
+
+</main>
+
+<!-- التذييل -->
+<footer>
+    <div class="footer-content">
+        <div>
+            <h3>اتحاد دار النعيم للتنمية</h3>
+            <p>منصة مجتمعية تهدف إلى توحيد الجهود وتعزيز التكافل والتنمية المستدامة لأبناء دار النعيم بشرق سنار.</p>
+        </div>
+
+        <div>
+            <h3>روابط مهمة</h3>
+            <a href="donations.html">التبرعات والمساهمات</a>
+            <a href="projects.html">المشروعات التنموية</a>
+            <a href="about.html">عن الاتحاد</a>
+            <a href="suggestions.html">المقترحات والشكاوى</a>
+        </div>
+
+        <div>
+            <h3>المجتمع والإعلام</h3>
+            <a href="news.html">آخر الأخبار</a>
+            <a href="rooms.html">غرف التواصل</a>
+            <a href="forums.html">المنتديات</a>
+            <a href="contact.html">اتصل بنا</a>
+        </div>
+    </div>
+
+    <div class="copyright">
+        جميع الحقوق محفوظة &copy; اتحاد دار النعيم للتنمية
+    </div>
+</footer>
+
+<a href="#top" class="back-top" aria-label="العودة للأعلى">↑</a>
+
+<!-- سكريبت بسيط لإغلاق القوائم المنسدلة تلقائياً عند فتح قائمة أخرى أو النقر خارجها -->
+<script>
+document.addEventListener('click', function(e) {
+    const dropdowns = document.querySelectorAll('details.dropdown');
+    dropdowns.forEach(drop => {
+        if (!drop.contains(e.target)) {
+            drop.removeAttribute('open');
+        }
+    });
+});
+</script>
 
 </body>
 </html>
