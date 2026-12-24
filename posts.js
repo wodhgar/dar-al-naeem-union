@@ -1,0 +1,50 @@
+/* قارئ منشورات اتحاد دار النعيم - GitHub Pages / Firestore REST */
+(function(){
+  "use strict";
+  const ENDPOINT="https://firestore.googleapis.com/v1/projects/dar-al-naeem-union/databases/(default)/documents/posts?pageSize=100";
+  function scalar(v){
+    if(!v)return "";
+    if(v.stringValue!==undefined)return v.stringValue;
+    if(v.integerValue!==undefined)return String(v.integerValue);
+    if(v.doubleValue!==undefined)return String(v.doubleValue);
+    if(v.booleanValue!==undefined)return String(v.booleanValue);
+    if(v.timestampValue!==undefined)return v.timestampValue;
+    if(v.mapValue&&v.mapValue.fields)return fields(v.mapValue.fields);
+    if(v.arrayValue&&Array.isArray(v.arrayValue.values))return v.arrayValue.values.map(scalar).join("، ");
+    return "";
+  }
+  function fields(source){const out={};Object.keys(source||{}).forEach(k=>out[k]=scalar(source[k]));return out;}
+  function norm(s){return String(s||"").trim().toLowerCase().replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه");}
+  function make(tag,cls,value,parent){const el=document.createElement(tag);if(cls)el.className=cls;if(value!==undefined)el.textContent=value;parent.appendChild(el);return el;}
+  function matches(category,filter){
+    const c=norm(category);
+    if(filter==="projects")return /مشروع|مشروعات|مشاريع|تنميه/.test(c);
+    if(filter==="achievements")return /انجاز|انجازات|مبادره|خدمات/.test(c);
+    if(filter==="sports")return /رياضه|رياضي|رياضة/.test(c);
+    return false;
+  }
+  function render(box,items){
+    box.replaceChildren();
+    if(!items.length){make("div","posts-empty","لا توجد منشورات معتمدة في هذا القسم حالياً.",box);return;}
+    items.sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+    items.forEach(p=>{
+      const card=make("article","published-post",undefined,box);
+      if(p.imageUrl){const img=make("img","published-post-image",undefined,card);img.src=p.imageUrl;img.alt=p.title||"صورة المنشور";img.loading="lazy";img.onerror=()=>img.remove();}
+      const content=make("div","published-post-content",undefined,card);
+      make("span","published-post-category",p.category||"منشور من الاتحاد",content);
+      make("h3","",p.title||"منشور من الاتحاد",content);
+      if(p.summary)make("p","published-post-summary",p.summary,content);
+      if(p.body)make("p","published-post-body",p.body,content);
+      make("div","published-post-meta","تاريخ النشر: "+(p.date||"غير محدد")+" · الناشر: "+(p.publisher||"اتحاد دار النعيم"),content);
+    });
+  }
+  document.querySelectorAll("[data-post-filter]").forEach(box=>{
+    const filter=box.getAttribute("data-post-filter");
+    box.textContent="جارٍ تحميل المنشورات المعتمدة...";
+    fetch(ENDPOINT).then(r=>{if(!r.ok)throw new Error("تعذر تحميل المنشورات ("+r.status+"). تحقق من صلاحية القراءة العامة في Firestore.");return r.json();})
+    .then(data=>{
+      const posts=(data.documents||[]).map(d=>fields(d.fields)).filter(p=>norm(p.status)==="published"&&matches(p.category,filter));
+      render(box,posts);
+    }).catch(err=>{box.replaceChildren();make("div","posts-error",err.message||"تعذر تحميل المنشورات حالياً.",box);});
+  });
+})();
