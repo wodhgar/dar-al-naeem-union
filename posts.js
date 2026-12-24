@@ -1,7 +1,7 @@
 /* قارئ منشورات اتحاد دار النعيم - GitHub Pages / Firestore REST */
 (function(){
   "use strict";
-  const ENDPOINT="https://firestore.googleapis.com/v1/projects/dar-al-naeem-union/databases/(default)/documents/posts?pageSize=100";
+  const ENDPOINT="https://firestore.googleapis.com/v1/projects/dar-al-naeem-union/databases/(default)/documents:runQuery";
   function scalar(v){
     if(!v)return "";
     if(v.stringValue!==undefined)return v.stringValue;
@@ -41,9 +41,9 @@
   document.querySelectorAll("[data-post-filter]").forEach(box=>{
     const filter=box.getAttribute("data-post-filter");
     box.textContent="جارٍ تحميل المنشورات المعتمدة...";
-    fetch(ENDPOINT).then(r=>{if(!r.ok)throw new Error("تعذر تحميل المنشورات ("+r.status+"). تحقق من صلاحية القراءة العامة في Firestore.");return r.json();})
+    fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({structuredQuery:{from:[{collectionId:"posts"}],where:{fieldFilter:{field:{fieldPath:"status"},op:"EQUAL",value:{stringValue:"published"}}}}})}).then(r=>{if(!r.ok)throw new Error("تعذر تحميل المنشورات ("+r.status+"). تحقق من قواعد Firestore.");return r.json();})
     .then(data=>{
-      const posts=(data.documents||[]).map(d=>fields(d.fields)).filter(p=>norm(p.status)==="published"&&matches(p.category,filter));
+      const posts=(data||[]).map(row=>row.document).filter(Boolean).map(d=>fields(d.fields)).filter(p=>matches(p.category,filter));
       render(box,posts);
     }).catch(err=>{box.replaceChildren();make("div","posts-error",err.message||"تعذر تحميل المنشورات حالياً.",box);});
   });
