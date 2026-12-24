@@ -7,6 +7,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
     <title>اتصل بنا - اتحاد دار النعيم للتنمية</title>
+<style>
+.contact-disabled-notice{background:#fff8e8;border:1px solid #ead9ad;color:#745719;padding:12px;border-radius:8px;margin:12px 0}
+#contactForm button:disabled{opacity:.65;cursor:not-allowed}
+</style>
 </head>
 
 <body>
@@ -59,10 +63,12 @@
         </section>
 
         <section class="contact-form">
-            <h2>أرسل رسالة إلى الاتحاد</h2>
+            <h2>التواصل مع الاتحاد</h2>
+            <p class="contact-disabled-notice">الإرسال الإلكتروني غير مفعل حالياً. لن يتم إرسال البيانات من هذه الصفحة.</p>
 
-            <form id="contactForm">
+            <form id="contactForm" autocomplete="off">
 
+                <fieldset disabled style="border:0;padding:0;margin:0">
                 <label for="name">الاسم الكامل</label>
                 <input type="text" id="name"
                     placeholder="اكتب اسمك الكامل" required>
@@ -81,8 +87,9 @@
                     placeholder="اكتب رسالتك هنا..."
                     required></textarea>
 
-                <button type="submit">إرسال الرسالة</button>
+                <button type="button" disabled aria-disabled="true">الإرسال غير متاح حالياً</button>
 
+            </fieldset>
             </form>
         </section>
 
