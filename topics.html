@@ -3,726 +3,103 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0d5c28">
 <title>مواضيع المنتدى | اتحاد دار النعيم للتنمية</title>
-
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{
---green:#176b45;
---dark:#10452f;
---deep:#0b3424;
---light:#e9f4ed;
---pale:#f5faf6;
---gold:#d8ad55;
---text:#26382e;
---muted:#68786e;
---border:#e1eae3;
---shadow:0 5px 20px rgba(15,65,42,.08);
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Tahoma,Arial,sans-serif;background:var(--pale);color:var(--text);line-height:1.9}
-a{text-decoration:none;color:inherit}
-button,input,textarea{font-family:inherit}
-header{background:linear-gradient(135deg,var(--deep),var(--green));color:white;text-align:center;padding:28px 15px;border-bottom:4px solid var(--gold)}
-header h1{font-size:25px}
-header p{font-size:14px;color:#e4f1e8}
-nav{background:var(--dark);display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:10px}
-nav a{color:white;padding:8px 13px;border-radius:7px;font-size:14px}
-nav a:hover{background:var(--green)}
-.hero{background:linear-gradient(135deg,#e4f2e8,#f8fbf8);padding:30px 18px;text-align:center;border-bottom:1px solid var(--border)}
-.hero h2{color:var(--dark);font-size:27px;margin:8px 0}
-.hero p{color:var(--muted);font-size:14px}
-.container{width:92%;max-width:1050px;margin:25px auto}
-.forum-info{background:white;border:1px solid var(--border);border-radius:12px;padding:20px;box-shadow:var(--shadow);margin-bottom:22px}
-.forum-info h2{color:var(--green);font-size:21px;margin-bottom:5px}
-.forum-info p{color:var(--muted);font-size:14px}
-.warning{background:#fff8e8;border:1px solid #ead9ad;color:#745719;padding:12px;border-radius:9px;font-size:12px;margin-bottom:18px}
-.account-box{background:var(--light);border:1px solid #d4e8d9;padding:15px;border-radius:10px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.account-box p{color:var(--dark);font-size:13px}
-.account-actions{display:flex;gap:8px;flex-wrap:wrap}
-.primary-btn{border:none;background:var(--green);color:white;padding:11px 17px;border-radius:8px;font-size:14px;font-weight:bold;cursor:pointer}
-.primary-btn:hover{background:var(--dark)}
-.secondary-btn{background:#edf1ed;color:var(--dark);border:none;padding:10px 15px;border-radius:8px;cursor:pointer}
-.panel,.topic-card,.topic-details{background:white;border:1px solid var(--border);border-radius:12px;padding:20px;box-shadow:var(--shadow);margin-bottom:22px}
-.panel h3,.topic-details h3{color:var(--dark);margin-bottom:14px}
-.form-group{margin-bottom:14px}
-.form-group label{display:block;color:var(--dark);font-size:14px;font-weight:bold;margin-bottom:5px}
-.form-group input,.form-group textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font-size:14px;outline:none;background:white}
-.form-group input:focus,.form-group textarea:focus{border-color:var(--green)}
-.form-group textarea{min-height:120px;resize:vertical}
-.search-input{width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;margin-bottom:15px;font-size:14px}
-.topic-card h3{color:var(--dark);font-size:17px;margin-bottom:7px}
-.topic-meta{color:var(--muted);font-size:12px;margin-bottom:10px}
-.topic-preview{color:var(--text);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:13px}
-.topic-actions{border-top:1px solid var(--border);padding-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.small-btn{background:var(--light);color:var(--green);border:1px solid #d4e8d9;padding:7px 12px;border-radius:7px;cursor:pointer;font-size:12px}
-.topic-details{display:none}
-.topic-details h2{color:var(--dark);margin:15px 0 8px}
-.topic-content{white-space:pre-wrap;overflow-wrap:anywhere;margin:15px 0}
-.reply{background:var(--pale);border:1px solid var(--border);border-radius:9px;padding:13px;margin:10px 0}
-.reply strong{color:var(--green)}
-.reply p{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
-.reply small{color:var(--muted);font-size:11px}
-.empty{background:white;border:1px solid var(--border);border-radius:10px;padding:30px;text-align:center;color:var(--muted)}
-.message{display:none;padding:10px;border-radius:8px;background:var(--light);color:var(--green);font-size:13px;margin-bottom:12px}
-.back-link{display:inline-block;color:var(--green);font-weight:bold;margin-bottom:15px}
-.modal{display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.6);padding:15px;align-items:center;justify-content:center;overflow-y:auto}
-.modal.show{display:flex}
-.modal-content{background:white;width:100%;max-width:450px;padding:22px;border-radius:12px}
-.modal-content h3{color:var(--dark);margin-bottom:15px}
-.modal-close{float:left;border:none;background:#eee;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:18px}
-footer{background:var(--deep);color:white;text-align:center;padding:23px 12px;margin-top:35px;font-size:13px}
-footer a{color:#e7d39e}
+:root{--g:#0d5c28;--d:#09421c;--deep:#062e13;--gold:#d8ad55;--pale:#f3f8f4;--text:#1f2e24;--muted:#607267;--border:#d5e4da}
+*{box-sizing:border-box}body{margin:0;background:var(--pale);color:var(--text);font-family:Cairo,Tahoma,Arial,sans-serif;line-height:1.9}
+header{background:linear-gradient(120deg,var(--deep),var(--g));color:#fff;text-align:center;padding:28px 15px;border-bottom:5px solid var(--gold)}
+header h1{margin:0;font-size:clamp(23px,4vw,32px)}header p{margin:4px 0 0;color:#e4f2e7}
+nav{background:var(--g);display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:10px}
+nav a{color:#fff;text-decoration:none;padding:7px 13px;border-radius:7px;font-weight:700}
+main{width:min(980px,94%);margin:25px auto 45px}.back{display:inline-block;color:var(--g);font-weight:700;margin-bottom:14px}
+.panel,.topic-card,.empty{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:15px;box-shadow:0 5px 18px #0d5c280c}
+h2,h3{color:var(--d);margin-top:0}.muted,.meta{color:var(--muted);font-size:13px}
+.notice{background:#fff8e8;border:1px solid #ead9ad;color:#745719;border-radius:10px;padding:13px;margin:14px 0 20px;font-size:13px}
+.search{width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font:inherit;margin:10px 0 16px}
+.topic-card h3{margin-bottom:5px}.preview{white-space:pre-wrap;overflow-wrap:anywhere}
+.open{background:var(--g);color:#fff;border:0;border-radius:7px;padding:8px 14px;font:inherit;cursor:pointer}
+.details{display:none}.reply{background:#f5faf6;border:1px solid var(--border);border-radius:8px;padding:12px;margin:10px 0}
+footer{background:var(--deep);color:#dce8df;text-align:center;padding:20px;border-top:3px solid var(--gold)}
 [hidden]{display:none!important}
-@media(max-width:650px){
-.hero h2{font-size:23px}
-.account-box{align-items:flex-start}
-.account-actions{width:100%}
-.account-actions button{flex:1}
-nav a{font-size:12px;padding:7px 9px}
-}
 </style>
 </head>
-
 <body>
-
-<header>
-<h1>اتحاد دار النعيم للتنمية</h1>
-<p>قرية دار النعيم - شرق سنار</p>
-</header>
-
-<nav>
-<a href="index.html">الرئيسية</a>
-<a href="forums.html">المنتديات</a>
-<a href="rooms.html">الغرف</a>
-</nav>
-
-<section class="hero">
-<h2>منتديات دار النعيم</h2>
-<p>الحوار والمعرفة وتبادل الأفكار والمشاركة المجتمعية</p>
+<header><h1>اتحاد دار النعيم للتنمية</h1><p>قرية دار النعيم - شرق سنار</p></header>
+<nav><a href="index.html">الرئيسية</a><a href="forums.html">المنتديات</a><a href="rooms.html">الغرف</a></nav>
+<main>
+<a class="back" href="forums.html">← العودة إلى قائمة المنتديات</a>
+<section class="panel"><h2 id="forumName">مواضيع المنتدى</h2><p class="muted" id="forumDescription"></p></section>
+<div class="notice"><strong>تنبيه مهم:</strong> أوقفنا مؤقتاً إنشاء الحسابات وتسجيل الدخول وكتابة المواضيع والردود؛ لأن النسخة السابقة كانت تحفظ كلمات المرور في متصفح الجهاز بصورة غير آمنة. نعمل على استبدالها بتسجيل دخول Firebase وقاعدة بيانات مشتركة مع صلاحيات مناسبة. المواضيع القديمة - إن وجدت - قد تظهر من هذا الجهاز فقط، ولا تمثل منشورات مشتركة.</div>
+<section class="panel">
+<h3>مواضيع المنتدى</h3>
+<input id="search" class="search" type="search" placeholder="ابحث في المواضيع القديمة...">
+<div id="topics"><div class="empty">جارٍ تحميل المواضيع...</div></div>
 </section>
-
-<main class="container">
-
-<a href="forums.html" class="back-link">← العودة إلى قائمة المنتديات</a>
-
-<section class="forum-info" id="forumInfo">
-<h2 id="forumName">جاري تحميل المنتدى...</h2>
-<p id="forumDescription"></p>
+<section class="panel details" id="details">
+<button class="open" id="backButton" type="button">← العودة إلى المواضيع</button>
+<h2 id="detailTitle"></h2><p class="meta" id="detailMeta"></p>
+<p class="preview" id="detailContent"></p>
+<hr style="border:0;border-top:1px solid #d5e4da;margin:18px 0">
+<h3>الردود القديمة</h3><div id="replies"></div>
 </section>
-
-<div class="warning">
-تنبيه: نظام الحسابات والمواضيع في هذه المرحلة تجريبي ومحلي على الجهاز فقط. لا تستخدم كلمات مرور حقيقية أو معلومات شخصية حساسة. سيتم ربط الموقع بنظام عضوية وقاعدة بيانات مشتركة في مرحلة لاحقة.
-</div>
-
-<section class="account-box" id="accountBox">
-<p id="accountStatus">أنت تتصفح المنتدى كزائر. يمكنك قراءة المواضيع.</p>
-<div class="account-actions">
-<button class="primary-btn" id="loginBtn">دخول الأعضاء</button>
-<button class="secondary-btn" id="registerBtn">إنشاء حساب</button>
-<button class="secondary-btn" id="logoutBtn" hidden>تسجيل الخروج</button>
-</div>
-</section>
-
-<section class="panel" id="newTopicPanel" hidden>
-<h3>✍️ كتابة موضوع جديد</h3>
-<div class="message" id="topicMessage"></div>
-<form id="topicForm">
-<div class="form-group">
-<label for="topicTitle">عنوان الموضوع</label>
-<input type="text" id="topicTitle" maxlength="100" required placeholder="اكتب عنوان الموضوع">
-</div>
-<div class="form-group">
-<label for="topicContent">محتوى الموضوع</label>
-<textarea id="topicContent" maxlength="5000" required placeholder="اكتب موضوعك هنا..."></textarea>
-</div>
-<button type="submit" class="primary-btn">نشر الموضوع</button>
-</form>
-</section>
-
-<section id="topicDetails" class="topic-details">
-<button class="secondary-btn" id="backToTopics">← العودة إلى المواضيع</button>
-<h2 id="detailsTitle"></h2>
-<div class="topic-meta" id="detailsMeta"></div>
-<div class="topic-content" id="detailsContent"></div>
-<hr style="border:0;border-top:1px solid #e1eae3;margin:20px 0">
-<h3>💬 الردود والمناقشة</h3>
-<div id="repliesList"></div>
-
-<div id="replyPanel" hidden>
-<div class="form-group">
-<label for="replyContent">اكتب ردك</label>
-<textarea id="replyContent" maxlength="2000" placeholder="اكتب ردك هنا..."></textarea>
-</div>
-<button class="primary-btn" id="sendReplyBtn" type="button">إرسال الرد</button>
-<div class="message" id="replyMessage"></div>
-</div>
-
-<p id="guestReplyMessage" style="color:#68786e;font-size:13px;margin-top:12px" hidden>
-يجب تسجيل الدخول حتى تتمكن من الرد على الموضوع.
-</p>
-</section>
-
-<section id="topicsSection">
-<h3 style="color:#10452f;margin-bottom:12px">📚 مواضيع المنتدى</h3>
-<input type="search" id="searchTopics" class="search-input" placeholder="ابحث في عناوين المواضيع ومحتواها...">
-<div id="topicsList"></div>
-</section>
-
 </main>
-
-<footer>
-<p>اتحاد دار النعيم للتنمية</p>
-<p>معاً من أجل التنمية</p>
-<p>جميع الحقوق محفوظة © اتحاد دار النعيم للتنمية</p>
-<p><a href="forums.html">العودة إلى المنتديات</a></p>
-</footer>
-
-<div class="modal" id="accountModal">
-<div class="modal-content">
-<button class="modal-close" id="closeAccountModal">×</button>
-<h3 id="accountModalTitle">دخول الأعضاء</h3>
-<div class="message" id="accountMessage"></div>
-<form id="accountForm">
-<div class="form-group">
-<label for="memberName">اسم العضو</label>
-<input type="text" id="memberName" maxlength="40" required>
-</div>
-<div class="form-group">
-<label for="memberPassword">كلمة المرور</label>
-<input type="password" id="memberPassword" maxlength="60" required>
-</div>
-<button type="submit" class="primary-btn" id="accountSubmit">تسجيل الدخول</button>
-</form>
-</div>
-</div>
-
+<footer>اتحاد دار النعيم للتنمية · معاً من أجل التنمية</footer>
 <script>
-const FORUMS_KEY = "darAlNaeemForums";
-const SELECTED_FORUM_KEY = "darAlNaeemSelectedForum";
-const MEMBERS_KEY = "darAlNaeemMembers";
-const MEMBER_SESSION_KEY = "darAlNaeemMemberSession";
-const TOPICS_KEY = "darAlNaeemTopics";
-
-/* استقبال رقم المنتدى من الرابط أو التخزين المحلي */
-const searchParams = new URLSearchParams(window.location.search);
-const hashText = window.location.hash.replace(/^#/, "");
-const hashParams = new URLSearchParams(hashText);
-
-const forumId =
-    searchParams.get("forum") ||
-    hashParams.get("forum") ||
-    localStorage.getItem(SELECTED_FORUM_KEY) ||
-    "";
-
-const forumNameElement = document.getElementById("forumName");
-const forumDescriptionElement = document.getElementById("forumDescription");
-const topicsList = document.getElementById("topicsList");
-const searchTopics = document.getElementById("searchTopics");
-const newTopicPanel = document.getElementById("newTopicPanel");
-const topicForm = document.getElementById("topicForm");
-const topicMessage = document.getElementById("topicMessage");
-const topicDetails = document.getElementById("topicDetails");
-const topicsSection = document.getElementById("topicsSection");
-const accountBox = document.getElementById("accountBox");
-const accountStatus = document.getElementById("accountStatus");
-const loginBtn = document.getElementById("loginBtn");
-const registerBtn = document.getElementById("registerBtn");
-const logoutBtn = document.getElementById("logoutBtn");
-const accountModal = document.getElementById("accountModal");
-const accountForm = document.getElementById("accountForm");
-const accountMessage = document.getElementById("accountMessage");
-const memberNameInput = document.getElementById("memberName");
-const memberPasswordInput = document.getElementById("memberPassword");
-
-let currentForum = null;
-let currentMember = null;
-let accountMode = "login";
-let currentTopicId = null;
-
-function readStorage(key, fallback) {
-    try {
-        const value = localStorage.getItem(key);
-        if (value === null) return fallback;
-        return JSON.parse(value);
-    } catch (error) {
-        return fallback;
-    }
-}
-
-function saveStorage(key, data) {
-    try {
-        localStorage.setItem(key, JSON.stringify(data));
-        return true;
-    } catch (error) {
-        alert("تعذر حفظ البيانات. تحقق من مساحة التخزين.");
-        return false;
-    }
-}
-
-function showForumError(message) {
-    document.getElementById("forumInfo").innerHTML = "";
-
-    const heading = document.createElement("h2");
-    heading.textContent = "المنتدى غير متاح";
-    heading.style.color = "#b42318";
-
-    const paragraph = document.createElement("p");
-    paragraph.textContent = message;
-
-    const link = document.createElement("a");
-    link.href = "forums.html";
-    link.textContent = "العودة إلى قائمة المنتديات";
-    link.style.color = "#176b45";
-    link.style.fontWeight = "bold";
-
-    const info = document.getElementById("forumInfo");
-    info.append(heading, paragraph, link);
-
-    newTopicPanel.hidden = true;
-    topicsSection.hidden = true;
-    accountBox.hidden = true;
-}
-
-function loadCurrentForum() {
-    if (!forumId) {
-        showForumError("لم يصل معرّف المنتدى من الرابط أو التخزين المحلي.");
-        return;
-    }
-
-    const forums = readStorage(FORUMS_KEY, []);
-
-    if (!Array.isArray(forums)) {
-        showForumError("تعذر قراءة قائمة المنتديات.");
-        return;
-    }
-
-    currentForum = forums.find(
-        forum => String(forum.id) === String(forumId)
-    );
-
-    if (!currentForum) {
-        showForumError("المنتدى المطلوب غير موجود. ربما تم حذفه.");
-        return;
-    }
-
-    forumNameElement.textContent = currentForum.name;
-    forumDescriptionElement.textContent = currentForum.description;
-    document.title = currentForum.name + " | مواضيع المنتدى";
-
-    loadTopics();
-    updateAccountInterface();
-}
-
-function loadMembers() {
-    const members = readStorage(MEMBERS_KEY, []);
-    return Array.isArray(members) ? members : [];
-}
-
-function loadTopics() {
-    const topics = readStorage(TOPICS_KEY, []);
-    return Array.isArray(topics) ? topics : [];
-}
-
-function saveTopics(topics) {
-    return saveStorage(TOPICS_KEY, topics);
-}
-
-function loadCurrentMember() {
-    const session = readStorage(MEMBER_SESSION_KEY, null);
-
-    if (!session || !session.username) {
-        currentMember = null;
-        return;
-    }
-
-    const members = loadMembers();
-
-    currentMember = members.find(
-        member => member.username === session.username
-    ) || null;
-}
-
-function updateAccountInterface() {
-    loadCurrentMember();
-
-    const loggedIn = currentMember !== null;
-
-    if (loggedIn) {
-        accountStatus.textContent =
-            "مرحباً " + currentMember.username + "، أنت مسجل الدخول.";
-
-        loginBtn.hidden = true;
-        registerBtn.hidden = true;
-        logoutBtn.hidden = false;
-    } else {
-        accountStatus.textContent =
-            "أنت تتصفح المنتدى كزائر. يمكنك قراءة المواضيع.";
-
-        loginBtn.hidden = false;
-        registerBtn.hidden = false;
-        logoutBtn.hidden = true;
-    }
-
-    const viewingTopic = topicDetails.style.display === "block";
-
-    newTopicPanel.hidden = !loggedIn || viewingTopic;
-    document.getElementById("replyPanel").hidden = !loggedIn;
-    document.getElementById("guestReplyMessage").hidden = loggedIn;
-}
-
-function openAccountModal(mode) {
-    accountMode = mode;
-    accountForm.reset();
-    accountMessage.style.display = "none";
-
-    document.getElementById("accountModalTitle").textContent =
-        mode === "register" ? "إنشاء حساب عضو جديد" : "دخول الأعضاء";
-
-    document.getElementById("accountSubmit").textContent =
-        mode === "register" ? "إنشاء الحساب" : "تسجيل الدخول";
-
-    accountModal.classList.add("show");
-}
-
-function closeAccountModal() {
-    accountModal.classList.remove("show");
-    accountForm.reset();
-}
-
-function showAccountMessage(message) {
-    accountMessage.textContent = message;
-    accountMessage.style.display = "block";
-}
-
-accountForm.addEventListener("submit", function(event) {
-    event.preventDefault();
-
-    const username = memberNameInput.value.trim();
-    const password = memberPasswordInput.value;
-
-    if (!username || !password) {
-        showAccountMessage("يرجى إدخال اسم العضو وكلمة المرور.");
-        return;
-    }
-
-    let members = loadMembers();
-
-    if (accountMode === "register") {
-        const exists = members.some(
-            member => member.username.toLowerCase() === username.toLowerCase()
-        );
-
-        if (exists) {
-            showAccountMessage("هذا الاسم مسجل بالفعل. اختر اسماً آخر.");
-            return;
-        }
-
-        const newMember = {
-            username: username,
-            password: password,
-            createdAt: new Date().toLocaleString("ar")
-        };
-
-        members.push(newMember);
-
-        if (!saveStorage(MEMBERS_KEY, members)) return;
-
-        currentMember = newMember;
-
-        if (!saveStorage(MEMBER_SESSION_KEY, {username: username})) return;
-
-        closeAccountModal();
-        updateAccountInterface();
-        alert("تم إنشاء الحساب بنجاح.");
-
-    } else {
-        const member = members.find(
-            item =>
-                item.username.toLowerCase() === username.toLowerCase() &&
-                item.password === password
-        );
-
-        if (!member) {
-            showAccountMessage("اسم العضو أو كلمة المرور غير صحيحة.");
-            return;
-        }
-
-        currentMember = member;
-
-        if (!saveStorage(MEMBER_SESSION_KEY, {username: username})) return;
-
-        closeAccountModal();
-        updateAccountInterface();
-        alert("تم تسجيل الدخول بنجاح.");
-    }
+(function(){
+"use strict";
+const FORUMS_KEY="darAlNaeemForums",SELECTED_KEY="darAlNaeemSelectedForum",TOPICS_KEY="darAlNaeemTopics";
+const params=new URLSearchParams(location.search);
+const forumId=params.get("forum")||localStorage.getItem(SELECTED_KEY)||"";
+const defaults=[
+{id:"general",name:"المنتدى العام",description:"للحوار العام وتبادل الآراء بين أبناء القرية."},
+{id:"development",name:"منتدى التنمية والمشروعات",description:"لمناقشة مشروعات التنمية وتطوير الخدمات."},
+{id:"culture",name:"المنتدى الثقافي والتعليمي",description:"لأفكار التعليم والثقافة والقراءة."},
+{id:"social",name:"المنتدى الاجتماعي",description:"للمناسبات والتكافل والقضايا الاجتماعية."},
+{id:"sports",name:"المنتدى الرياضي",description:"للرياضة والفرق والبطولات والمواهب."},
+{id:"youth",name:"منتدى الشباب والمواهب",description:"لأفكار الشباب والمبادرات والمهارات."}
+];
+function read(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||"null");return v===null?fallback:v}catch(e){return fallback}}
+const forums=read(FORUMS_KEY,defaults);
+const forum=Array.isArray(forums)?forums.find(x=>String(x.id)===String(forumId)):null;
+const name=document.getElementById("forumName"),description=document.getElementById("forumDescription"),list=document.getElementById("topics");
+if(!forum){name.textContent="المنتدى غير متاح";description.textContent="ارجع إلى قائمة المنتديات واختر منتدى صحيحاً.";list.textContent="تعذر تحديد المنتدى المطلوب.";return}
+name.textContent=forum.name||"منتدى دار النعيم";description.textContent=forum.description||"";
+document.title=name.textContent+" | اتحاد دار النعيم";
+const all=read(TOPICS_KEY,[]),search=document.getElementById("search");
+const topics=Array.isArray(all)?all.filter(t=>String(t.forumId)===String(forum.id)):[];
+function element(tag,cls,txt,parent){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;parent.appendChild(e);return e}
+function render(){
+list.replaceChildren();
+const q=search.value.trim().toLowerCase();
+const filtered=topics.filter(t=>[t.title,t.content,t.author].join(" ").toLowerCase().includes(q));
+if(!filtered.length){element("div","empty",topics.length?"لا توجد نتائج تطابق البحث.":"لا توجد مواضيع قديمة محفوظة على هذا الجهاز.",list);return}
+filtered.sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
+filtered.forEach(t=>{
+const card=element("article","topic-card",undefined,list);
+element("h3","",t.title||"موضوع بلا عنوان",card);
+element("p","meta","بواسطة: "+(t.author||"عضو")+" · "+(t.createdAt||"تاريخ غير محدد")+" · الردود: "+(Array.isArray(t.replies)?t.replies.length:0),card);
+const body=String(t.content||"");element("p","preview",body.length>240?body.slice(0,240)+"…":body,card);
+const btn=element("button","open","قراءة الموضوع والردود",card);btn.type="button";btn.addEventListener("click",()=>open(t));
 });
-
-loginBtn.addEventListener("click", () => openAccountModal("login"));
-registerBtn.addEventListener("click", () => openAccountModal("register"));
-
-document.getElementById("closeAccountModal")
-    .addEventListener("click", closeAccountModal);
-
-accountModal.addEventListener("click", function(event) {
-    if (event.target === accountModal) closeAccountModal();
-});
-
-logoutBtn.addEventListener("click", function() {
-    if (!confirm("هل تريد تسجيل الخروج؟")) return;
-
-    localStorage.removeItem(MEMBER_SESSION_KEY);
-    currentMember = null;
-    updateAccountInterface();
-    alert("تم تسجيل الخروج.");
-});
-
-function showTopicMessage(message) {
-    topicMessage.textContent = message;
-    topicMessage.style.display = "block";
 }
-
-topicForm.addEventListener("submit", function(event) {
-    event.preventDefault();
-
-    updateAccountInterface();
-
-    if (!currentMember) {
-        alert("يجب تسجيل الدخول أولاً.");
-        return;
-    }
-
-    const title = document.getElementById("topicTitle").value.trim();
-    const content = document.getElementById("topicContent").value.trim();
-
-    if (!title || !content) {
-        showTopicMessage("يرجى كتابة عنوان الموضوع ومحتواه.");
-        return;
-    }
-
-    const topics = loadTopics();
-
-    topics.unshift({
-        id: "t" + Date.now(),
-        forumId: currentForum.id,
-        title: title,
-        content: content,
-        author: currentMember.username,
-        createdAt: new Date().toLocaleString("ar"),
-        replies: []
-    });
-
-    if (!saveTopics(topics)) return;
-
-    topicForm.reset();
-    topicMessage.style.display = "none";
-    renderTopics();
-
-    alert("تم نشر الموضوع بنجاح.");
-});
-
-function renderTopics() {
-    const allTopics = loadTopics();
-    const searchText = searchTopics.value.trim().toLowerCase();
-
-    const filtered = allTopics.filter(topic => {
-        const belongsToForum =
-            String(topic.forumId) === String(currentForum.id);
-
-        const matchesSearch =
-            (topic.title + " " + topic.content + " " + topic.author)
-            .toLowerCase().includes(searchText);
-
-        return belongsToForum && matchesSearch;
-    });
-
-    topicsList.replaceChildren();
-
-    if (filtered.length === 0) {
-        const empty = document.createElement("div");
-        empty.className = "empty";
-        empty.textContent = searchText
-            ? "لا توجد مواضيع تطابق البحث."
-            : "لا توجد مواضيع في هذا المنتدى حتى الآن. كن أول من يشارك.";
-
-        topicsList.append(empty);
-        return;
-    }
-
-    filtered.forEach(topic => {
-        const card = document.createElement("article");
-        card.className = "topic-card";
-
-        const title = document.createElement("h3");
-        title.textContent = topic.title;
-
-        const meta = document.createElement("div");
-        meta.className = "topic-meta";
-        meta.textContent =
-            "بواسطة: " + topic.author +
-            " | " + topic.createdAt +
-            " | الردود: " + (topic.replies || []).length;
-
-        const preview = document.createElement("p");
-        preview.className = "topic-preview";
-        preview.textContent =
-            topic.content.length > 220
-                ? topic.content.substring(0, 220) + "..."
-                : topic.content;
-
-        const actions = document.createElement("div");
-        actions.className = "topic-actions";
-
-        const replyCount = document.createElement("span");
-        replyCount.className = "topic-meta";
-        replyCount.textContent =
-            "عدد الردود: " + (topic.replies || []).length;
-
-        const openButton = document.createElement("button");
-        openButton.className = "small-btn";
-        openButton.textContent = "قراءة الموضوع والردود ←";
-        openButton.addEventListener("click", () => openTopic(topic.id));
-
-        actions.append(replyCount, openButton);
-        card.append(title, meta, preview, actions);
-        topicsList.append(card);
-    });
+function open(t){
+document.getElementById("detailTitle").textContent=t.title||"موضوع";
+document.getElementById("detailMeta").textContent="بواسطة: "+(t.author||"عضو")+" · "+(t.createdAt||"");
+document.getElementById("detailContent").textContent=t.content||"";
+const box=document.getElementById("replies");box.replaceChildren();
+const replies=Array.isArray(t.replies)?t.replies:[];
+if(!replies.length)element("p","muted","لا توجد ردود قديمة.",box);
+replies.forEach(r=>{const item=element("div","reply",undefined,box);element("strong","",r.author||"عضو",item);element("p","",r.content||"",item);element("small","meta",r.createdAt||"",item)});
+document.getElementById("details").style.display="block";
+document.querySelector("main > .panel:last-of-type").hidden=true;
 }
-
-function openTopic(id) {
-    const topics = loadTopics();
-
-    const topic = topics.find(
-        item =>
-            String(item.id) === String(id) &&
-            String(item.forumId) === String(currentForum.id)
-    );
-
-    if (!topic) {
-        alert("هذا الموضوع غير موجود.");
-        return;
-    }
-
-    currentTopicId = topic.id;
-
-    document.getElementById("detailsTitle").textContent = topic.title;
-    document.getElementById("detailsMeta").textContent =
-        "بواسطة: " + topic.author + " | " + topic.createdAt;
-    document.getElementById("detailsContent").textContent = topic.content;
-
-    topicDetails.style.display = "block";
-    topicsSection.hidden = true;
-
-    renderReplies(topic);
-    updateAccountInterface();
-
-    window.scrollTo({
-        top: topicDetails.offsetTop - 15,
-        behavior: "smooth"
-    });
-}
-
-function renderReplies(topic) {
-    const repliesList = document.getElementById("repliesList");
-    repliesList.replaceChildren();
-
-    const replies = Array.isArray(topic.replies) ? topic.replies : [];
-
-    if (replies.length === 0) {
-        const empty = document.createElement("p");
-        empty.textContent = "لا توجد ردود حتى الآن.";
-        empty.style.color = "#68786e";
-        repliesList.append(empty);
-        return;
-    }
-
-    replies.forEach(reply => {
-        const box = document.createElement("div");
-        box.className = "reply";
-
-        const author = document.createElement("strong");
-        author.textContent = reply.author;
-
-        const content = document.createElement("p");
-        content.textContent = reply.content;
-
-        const date = document.createElement("small");
-        date.textContent = reply.createdAt;
-
-        box.append(author, content, date);
-        repliesList.append(box);
-    });
-}
-
-function showReplyMessage(message) {
-    const box = document.getElementById("replyMessage");
-    box.textContent = message;
-    box.style.display = "block";
-}
-
-document.getElementById("sendReplyBtn").addEventListener("click", function() {
-    updateAccountInterface();
-
-    if (!currentMember) {
-        alert("يجب تسجيل الدخول حتى تتمكن من الرد.");
-        return;
-    }
-
-    const content = document.getElementById("replyContent").value.trim();
-
-    if (!content) {
-        showReplyMessage("اكتب الرد أولاً.");
-        return;
-    }
-
-    const topics = loadTopics();
-
-    const topic = topics.find(
-        item =>
-            String(item.id) === String(currentTopicId) &&
-            String(item.forumId) === String(currentForum.id)
-    );
-
-    if (!topic) {
-        alert("تعذر العثور على الموضوع.");
-        return;
-    }
-
-    if (!Array.isArray(topic.replies)) topic.replies = [];
-
-    topic.replies.push({
-        id: "r" + Date.now(),
-        author: currentMember.username,
-        content: content,
-        createdAt: new Date().toLocaleString("ar")
-    });
-
-    if (!saveTopics(topics)) return;
-
-    document.getElementById("replyContent").value = "";
-    document.getElementById("replyMessage").style.display = "none";
-
-    renderReplies(topic);
-    renderTopics();
-});
-
-document.getElementById("backToTopics").addEventListener("click", function() {
-    topicDetails.style.display = "none";
-    topicsSection.hidden = false;
-    currentTopicId = null;
-
-    updateAccountInterface();
-
-    window.scrollTo({
-        top: topicsSection.offsetTop - 15,
-        behavior: "smooth"
-    });
-});
-
-searchTopics.addEventListener("input", renderTopics);
-
-/* تشغيل الصفحة */
-loadCurrentForum();
+document.getElementById("backButton").addEventListener("click",()=>{document.getElementById("details").style.display="none";document.querySelector("main > .panel:last-of-type").hidden=false});
+search.addEventListener("input",render);render();
+})();
 </script>
-
 </body>
 </html>
