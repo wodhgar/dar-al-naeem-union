@@ -585,24 +585,30 @@ main {
     white-space: nowrap;
     overflow: hidden;
     direction: ltr;
+    position: relative;
 }
 
 .news-track a {
-    display: inline-block;
+    display: block;
+    width: max-content;
+    min-width: max-content;
     color: var(--green);
     text-decoration: none;
     font-weight: 800;
     direction: rtl;
-    animation: newsTickerMove 22s linear infinite;
+    position: relative;
+    will-change: transform;
+    animation: newsTickerMove 16s linear infinite !important;
+    animation-play-state: running !important;
 }
 
 .news-track:hover a {
-    animation-play-state: paused;
+    animation-play-state: paused !important;
 }
 
 @keyframes newsTickerMove {
-    from { transform: translateX(100%); }
-    to { transform: translateX(-100%); }
+    0% { transform: translateX(110%); }
+    100% { transform: translateX(-110%); }
 }
 
 /* البطاقات */
@@ -934,7 +940,6 @@ footer a:hover {
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     * { transition: none !important; }
-    .news-track a { animation: none !important; }
 }
 </style>
 </head>
