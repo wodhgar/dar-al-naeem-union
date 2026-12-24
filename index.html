@@ -596,9 +596,13 @@ main {
     text-decoration: none;
     font-weight: 800;
     direction: rtl;
-    position: relative;
-    will-change: transform;
-    animation: newsTickerMove 16s linear infinite !important;
+    position: absolute;
+    top: 50%;
+    left: 0;
+    white-space: nowrap;
+    will-change: left, transform;
+    transform: translate(-100%, -50%);
+    animation: newsTickerMove 18s linear infinite !important;
     animation-play-state: running !important;
 }
 
@@ -607,8 +611,14 @@ main {
 }
 
 @keyframes newsTickerMove {
-    0% { transform: translateX(-110%); }
-    100% { transform: translateX(110%); }
+    0% {
+        left: 0%;
+        transform: translate(-100%, -50%);
+    }
+    100% {
+        left: 100%;
+        transform: translate(0, -50%);
+    }
 }
 
 /* البطاقات */
