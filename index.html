@@ -577,18 +577,32 @@ main {
 }
 
 .news-track {
+    flex: 1;
+    min-width: 0;
     padding: 10px 14px;
     font-size: 15px;
     color: var(--text);
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
+    direction: ltr;
 }
 
 .news-track a {
+    display: inline-block;
     color: var(--green);
     text-decoration: none;
-    font-weight: 700;
+    font-weight: 800;
+    direction: rtl;
+    animation: newsTickerMove 22s linear infinite;
+}
+
+.news-track:hover a {
+    animation-play-state: paused;
+}
+
+@keyframes newsTickerMove {
+    from { transform: translateX(100%); }
+    to { transform: translateX(-100%); }
 }
 
 /* البطاقات */
@@ -920,6 +934,7 @@ footer a:hover {
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     * { transition: none !important; }
+    .news-track a { animation: none !important; }
 }
 </style>
 </head>
@@ -1222,7 +1237,56 @@ document.addEventListener('click', function(e) {
 
 
 <script>
-(function(){const endpoint="https://firestore.googleapis.com/v1/projects/dar-al-naeem-union/databases/(default)/documents:runQuery";const box=document.getElementById("homeNewsTicker");if(!box)return;function value(v){return v&&v.stringValue!==undefined?v.stringValue:""}fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({structuredQuery:{from:[{collectionId:"posts"}],where:{fieldFilter:{field:{fieldPath:"status"},op:"EQUAL",value:{stringValue:"published"}}}}})}).then(r=>{if(!r.ok)throw new Error("news");return r.json()}).then(data=>{const items=(data||[]).map(row=>row.document).filter(Boolean).map(d=>{const f=d.fields||{};return{title:value(f.title),date:value(f.date)}}).filter(p=>p.title);items.sort((a,b)=>(b.date||"").localeCompare(a.date||""));box.replaceChildren();const a=document.createElement("a");a.href="news.html";a.textContent=items.length?items[0].title:"لا توجد أخبار منشورة حالياً";box.appendChild(a)}).catch(()=>{box.textContent="تابعوا آخر أخبار الاتحاد وإعلاناته عبر صفحة الأخبار"})})();
+(function(){
+    const endpoint = "https://firestore.googleapis.com/v1/projects/dar-al-naeem-union/databases/(default)/documents:runQuery";
+    const box = document.getElementById("homeNewsTicker");
+    if (!box) return;
+    function value(v) { return v && v.stringValue !== undefined ? v.stringValue : ""; }
+
+    fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            structuredQuery: {
+                from: [{ collectionId: "posts" }],
+                where: {
+                    fieldFilter: {
+                        field: { fieldPath: "status" },
+                        op: "EQUAL",
+                        value: { stringValue: "published" }
+                    }
+                }
+            }
+        })
+    })
+    .then(response => {
+        if (!response.ok) throw new Error("تعذر تحميل الأخبار");
+        return response.json();
+    })
+    .then(data => {
+        const items = (data || [])
+            .map(row => row.document)
+            .filter(Boolean)
+            .map(doc => {
+                const fields = doc.fields || {};
+                return { title: value(fields.title), date: value(fields.date) };
+            })
+            .filter(item => item.title);
+
+        items.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+        box.replaceChildren();
+
+        const link = document.createElement("a");
+        link.href = "news.html";
+        link.textContent = items.length
+            ? items.slice(0, 6).map(item => item.title).join("   ✦   ")
+            : "لا توجد أخبار منشورة حالياً";
+        box.appendChild(link);
+    })
+    .catch(() => {
+        box.textContent = "تابعوا آخر أخبار الاتحاد وإعلاناته عبر صفحة الأخبار";
+    });
+})();
 </script>
 </body>
 </html>
