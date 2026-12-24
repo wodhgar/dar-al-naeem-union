@@ -1,65 +1,54 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css">
-    <title>المنتديات - اتحاد دار النعيم للتنمية</title>
-</head>
-
-<body>
-
-<header>
-    <h1>اتحاد دار النعيم للتنمية</h1>
-    <p>منتديات الحوار والنقاش</p>
-</header>
-
-<nav>
-    <a href="index.html">الرئيسية</a>
-    <a href="rooms.html">الغرف</a>
-    <a href="forums.html">المنتديات</a>
-</nav>
-
-<section class="hero">
-    <h2>مرحباً بكم في منتديات الاتحاد</h2>
-    <p>
-        مساحة للحوار وتبادل الأفكار والمقترحات
-        من أجل تنمية قرية دار النعيم.
-    </p>
-</section>
-
-<section>
-    <h2>أقسام المنتديات</h2>
-
-    <div class="room-card">
-        <h3>منتدى التنمية</h3>
-        <p>لمناقشة مشروعات التنمية وتطوير القرية.</p>
-        <a href="#">دخول المنتدى</a>
-    </div>
-
-    <div class="room-card">
-        <h3>منتدى التعليم</h3>
-        <p>لطرح الأفكار والمبادرات المتعلقة بالتعليم.</p>
-        <a href="#">دخول المنتدى</a>
-    </div>
-
-    <div class="room-card">
-        <h3>منتدى الصحة والخدمات</h3>
-        <p>لمناقشة قضايا الصحة والمياه والخدمات.</p>
-        <a href="#">دخول المنتدى</a>
-    </div>
-
-    <div class="room-card">
-        <h3>منتدى المقترحات العامة</h3>
-        <p>لتقديم المقترحات والأفكار لتطوير الاتحاد.</p>
-        <a href="#">دخول المنتدى</a>
-    </div>
-
-</section>
-
-<footer>
-    <p>جميع الحقوق محفوظة © اتحاد دار النعيم للتنمية</p>
-</footer>
-
-</body>
-</html>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0d5c28"><title>منتديات الاتحاد | اتحاد دار النعيم للتنمية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#0d5c28;--d:#09421c;--deep:#062e13;--gold:#d8ad55;--light:#eaf5ee;--text:#1f2e24;--muted:#607267;--border:#d5e4da}
+*{box-sizing:border-box}body{margin:0;background:#f3f8f4;color:var(--text);font-family:Cairo,Tahoma,Arial,sans-serif;line-height:1.9}
+header{background:linear-gradient(120deg,var(--deep),var(--g));color:white;text-align:center;padding:30px 15px;border-bottom:5px solid var(--gold)}
+header h1{margin:0;font-size:clamp(23px,4vw,34px)}header p{margin:4px 0 0;color:#e4f2e7}
+nav{background:var(--g);display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:10px}
+nav a{color:white;text-decoration:none;padding:7px 13px;border-radius:7px;font-weight:700}nav a:hover{background:#ffffff25}
+main{width:min(1050px,94%);margin:28px auto 50px}.intro,.forum-card,.notice{background:white;border:1px solid var(--border);border-radius:13px;padding:20px;box-shadow:0 5px 18px #0d5c280c}
+h2{color:var(--d);margin:0 0 8px}.intro p,.forum-card p,.notice p{margin:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:20px 0}
+.forum-card{display:flex;flex-direction:column;gap:8px}.forum-card h3{margin:0;color:var(--g)}
+.forum-card a{margin-top:auto;display:inline-block;text-align:center;background:var(--g);color:white;text-decoration:none;padding:9px 15px;border-radius:8px;font-weight:700}
+.forum-card a:hover{background:var(--d)}.notice{background:#fff9e9;border-color:#ead7a9;color:#745719;margin-top:20px}
+footer{background:var(--deep);color:#dce8df;text-align:center;padding:20px;border-top:3px solid var(--gold)}
+@media(max-width:600px){nav{justify-content:flex-start}.intro,.forum-card{padding:16px}}
+</style></head><body>
+<header><h1>اتحاد دار النعيم للتنمية</h1><p>منتديات الحوار والنقاش</p></header>
+<nav><a href="index.html">الرئيسية</a><a href="rooms.html">الغرف</a><a href="forums.html">المنتديات</a></nav>
+<main>
+<section class="intro"><h2>منتديات الاتحاد</h2><p>مساحة للحوار وتبادل الأفكار والمقترحات من أجل تنمية قرية دار النعيم.</p></section>
+<section id="forumList" class="grid" aria-live="polite"></section>
+<div class="notice"><p><strong>تنبيه:</strong> النسخة الحالية تحفظ قائمة المنتديات والمواضيع في متصفح الجهاز فقط؛ لذلك لا تظهر المشاركات تلقائياً على أجهزة الأعضاء الآخرين. الربط بقاعدة بيانات مشتركة وإدارة صلاحيات الإضافة والتعديل والحذف ما زال مطلوباً.</p></div>
+</main><footer>جميع الحقوق محفوظة © اتحاد دار النعيم للتنمية</footer>
+<script>
+(function(){
+ const KEY="darAlNaeemForums";
+ const defaults=[
+  {id:"general",name:"المنتدى العام",description:"للحوار العام وتبادل الآراء بين أبناء القرية."},
+  {id:"development",name:"منتدى التنمية والمشروعات",description:"لمناقشة مشروعات التنمية وتطوير الخدمات في دار النعيم."},
+  {id:"culture",name:"المنتدى الثقافي والتعليمي",description:"لأفكار التعليم والثقافة والقراءة وتنمية المعرفة."},
+  {id:"social",name:"المنتدى الاجتماعي",description:"للمناسبات والتكافل والقضايا الاجتماعية."},
+  {id:"sports",name:"المنتدى الرياضي",description:"للرياضة والفرق والبطولات والمواهب."},
+  {id:"youth",name:"منتدى الشباب والمواهب",description:"لأفكار الشباب والمبادرات والمهارات والمواهب."}
+ ];
+ let forums;
+ try{const saved=JSON.parse(localStorage.getItem(KEY)||"null");forums=Array.isArray(saved)&&saved.length?saved:defaults;if(!Array.isArray(saved)||!saved.length)localStorage.setItem(KEY,JSON.stringify(defaults));}
+ catch(e){forums=defaults;}
+ const list=document.getElementById("forumList");
+ forums.forEach(f=>{
+  const card=document.createElement("article");card.className="forum-card";
+  const title=document.createElement("h3");title.textContent=f.name||"منتدى";
+  const desc=document.createElement("p");desc.textContent=f.description||"";
+  const link=document.createElement("a");link.href="topics.html?forum="+encodeURIComponent(f.id);link.textContent="دخول المنتدى";
+  card.append(title,desc,link);list.appendChild(card);
+ });
+})();
+</script></body></html>
