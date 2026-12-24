@@ -18,10 +18,16 @@
   function make(tag,cls,value,parent){const el=document.createElement(tag);if(cls)el.className=cls;if(value!==undefined)el.textContent=value;parent.appendChild(el);return el;}
   function matches(category,filter){
     const c=norm(category);
-    if(filter==="projects")return /مشروع|مشروعات|مشاريع|تنميه/.test(c);
-    if(filter==="achievements")return /انجاز|انجازات|مبادره|خدمات/.test(c);
-    if(filter==="sports")return /رياضه|رياضي|رياضة/.test(c);
-    return false;
+    const rules={
+      projects:/مشروع|مشروعات|مشاريع|تنميه/,
+      achievements:/انجاز|مبادره|خدمات|مرافق|تكافل/,
+      sports:/رياضه|رياضي|فريق|فرق|بطوله|بطولات|موهبه|مواهب|لاعب/,
+      "sports-news":/اخبار.*رياض|رياض.*اخبار|نتائج.*مباريات|مباريات/,
+      "sports-teams":/فريق|فرق|نادي|انديه|اندية/,
+      "sports-tournaments":/بطوله|بطولات|دوره.*رياض|دورات.*رياض/,
+      "sports-talents":/موهبه|مواهب|لاعبين|لاعبات|رياضيين/
+    };
+    return Boolean(rules[filter] && rules[filter].test(c));
   }
   function render(box,items){
     box.replaceChildren();
