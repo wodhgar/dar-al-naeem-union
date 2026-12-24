@@ -34,7 +34,7 @@ footer{background:var(--deep);color:#dce8df;text-align:center;padding:20px;borde
 <a class="back" href="forums.html">← العودة إلى قائمة المنتديات</a>
 <section class="panel"><h2 id="forumName">مواضيع المنتدى</h2><p class="muted" id="forumDescription"></p></section>
 <div class="notice"><strong>تنبيه مهم:</strong> أوقفنا مؤقتاً إنشاء الحسابات وتسجيل الدخول وكتابة المواضيع والردود؛ لأن النسخة السابقة كانت تحفظ كلمات المرور في متصفح الجهاز بصورة غير آمنة. نعمل على استبدالها بتسجيل دخول Firebase وقاعدة بيانات مشتركة مع صلاحيات مناسبة. المواضيع القديمة - إن وجدت - قد تظهر من هذا الجهاز فقط، ولا تمثل منشورات مشتركة.</div>
-<section class="panel">
+<section class="panel" id="topicsPanel">
 <h3>مواضيع المنتدى</h3>
 <input id="search" class="search" type="search" placeholder="ابحث في المواضيع القديمة...">
 <div id="topics"><div class="empty">جارٍ تحميل المواضيع...</div></div>
@@ -95,9 +95,9 @@ const replies=Array.isArray(t.replies)?t.replies:[];
 if(!replies.length)element("p","muted","لا توجد ردود قديمة.",box);
 replies.forEach(r=>{const item=element("div","reply",undefined,box);element("strong","",r.author||"عضو",item);element("p","",r.content||"",item);element("small","meta",r.createdAt||"",item)});
 document.getElementById("details").style.display="block";
-document.querySelector("main > .panel:last-of-type").hidden=true;
+document.getElementById("topicsPanel").hidden=true;
 }
-document.getElementById("backButton").addEventListener("click",()=>{document.getElementById("details").style.display="none";document.querySelector("main > .panel:last-of-type").hidden=false});
+document.getElementById("backButton").addEventListener("click",()=>{document.getElementById("details").style.display="none";document.getElementById("topicsPanel").hidden=false});
 search.addEventListener("input",render);render();
 })();
 </script>
