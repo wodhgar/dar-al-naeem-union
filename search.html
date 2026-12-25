@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d5c28">
+<title>البحث في الموقع | اتحاد دار النعيم للتنمية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#0d5c28;--d:#09421c;--deep:#062e13;--gold:#d8ad55;--line:#d5e4da}
+*{box-sizing:border-box}body{margin:0;background:#f3f8f4;color:#203126;font-family:Cairo,Tahoma,sans-serif;line-height:1.8}
+header{background:linear-gradient(120deg,var(--deep),var(--g));color:#fff;text-align:center;padding:25px 15px;border-bottom:5px solid var(--gold)}
+main{width:min(900px,94%);margin:25px auto 50px}.panel,.result{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin:12px 0}
+h1{margin:0;font-size:clamp(22px,4vw,30px)}h2{color:var(--d);margin:0 0 12px}
+form{display:flex;gap:9px;flex-wrap:wrap}input{flex:1;min-width:180px;padding:12px;border:1px solid #cbd9cf;border-radius:8px;font:inherit}
+button{padding:10px 20px;border:0;border-radius:8px;background:var(--g);color:white;font:inherit;font-weight:700;cursor:pointer}
+.result a{color:var(--g);font-weight:800;text-decoration:none}.result p{margin:5px 0;color:#607267}
+.muted{color:#607267;font-size:14px}footer{text-align:center;background:var(--deep);color:#e4f2e7;padding:18px}
+</style></head>
+<body>
+<header><h1>البحث في موقع اتحاد دار النعيم</h1><p>قرية دار النعيم - شرق سنار</p></header>
+<main>
+<section class="panel"><h2>ابحث في صفحات الموقع</h2>
+<form id="searchForm"><input id="query" name="q" type="search" placeholder="اكتب كلمة أو موضوعاً..." required><button type="submit">بحث</button></form>
+<p class="muted">ابحث في الأخبار والمشروعات والأهداف والصفحات التعريفية وأقسام الموقع.</p>
+</section>
+<section id="results" aria-live="polite"><p class="muted">اكتب كلمة البحث لعرض النتائج.</p></section>
+</main><footer>اتحاد دار النعيم للتنمية · معاً من أجل التنمية</footer>
+<script>
+const pages=[
+["الرئيسية","index.html"],["عن الاتحاد","about.html"],["أهداف الاتحاد","goals.html"],["تاريخ الاتحاد","history.html"],
+["أعضاء الاتحاد","members.html"],["مجلس الشيوخ","senate.html"],["الهيكل التنظيمي","structure.html"],
+["المشروعات","projects.html"],["الأخبار والإعلانات","news.html"],["الإنجازات","achievements.html"],
+["معرض الصور والفيديو","gallery.html"],["الإعلانات","ads.html"],["المسابقات","competitions.html"],
+["شخصيات دار النعيم","figures.html"],["الرياضة","sports.html"],["الأخبار الرياضية","sports-news.html"],
+["الفرق الرياضية","sports-teams.html"],["البطولات","sports-tournaments.html"],["المواهب","sports-talents.html"],
+["التبرعات والمساهمات","donations.html"],["المقترحات والشكاوى","suggestions.html"],["اتصل بنا","contact.html"],
+["الغرف","rooms.html"],["المنتديات","forums.html"]
+];
+const form=document.getElementById("searchForm"),input=document.getElementById("query"),host=document.getElementById("results");
+function norm(s){return String(s||"").toLowerCase().replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim()}
+async function search(q){
+ host.replaceChildren();const status=document.createElement("p");status.className="muted";status.textContent="جارٍ البحث في صفحات الموقع...";host.appendChild(status);
+ const terms=norm(q).split(" ").filter(Boolean);const found=[];
+ await Promise.all(pages.map(async ([label,url])=>{
+  try{const response=await fetch(url);if(!response.ok)return;const html=await response.text();const doc=new DOMParser().parseFromString(html,"text/html");const title=doc.title||label;const body=(doc.body?.innerText||"").replace(/\s+/g," ").slice(0,12000);const hay=norm(label+" "+title+" "+body);const score=terms.reduce((n,t)=>n+(hay.includes(t)?1:0),0);if(score)found.push({label,url,title,score,excerpt:body.slice(0,220)});}catch(e){}
+ }));
+ found.sort((a,b)=>b.score-a.score);
+ host.replaceChildren();
+ if(!found.length){const p=document.createElement("p");p.className="muted";p.textContent="لم نعثر على نتائج مطابقة. جرّب كلمات أخرى.";host.appendChild(p);return}
+ const heading=document.createElement("p");heading.className="muted";heading.textContent="عدد النتائج: "+found.length;host.appendChild(heading);
+ found.forEach(item=>{const card=document.createElement("article");card.className="result";const a=document.createElement("a");a.href=item.url;a.textContent=item.label+" — "+item.title;const p=document.createElement("p");p.textContent=item.excerpt+"…";card.append(a,p);host.appendChild(card)});
+}
+form.addEventListener("submit",e=>{e.preventDefault();const q=input.value.trim();if(q){history.replaceState(null,"","?q="+encodeURIComponent(q));search(q)}});
+const initial=new URLSearchParams(location.search).get("q");if(initial){input.value=initial;search(initial)}
+</script></body></html>
