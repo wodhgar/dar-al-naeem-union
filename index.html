@@ -94,6 +94,10 @@ button, input {
     text-decoration: underline;
 }
 
+.top-banner-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.top-banner .admin-entry{background:var(--gold);color:var(--deep);padding:4px 13px;border-radius:7px;font-weight:800;text-decoration:none}
+.top-banner .admin-entry:hover{background:#fff;color:var(--green)}
+
 /* رأس الموقع */
 header {
     background: var(--white);
@@ -960,7 +964,7 @@ footer a:hover {
 <div class="top-banner">
     <div class="top-banner-inner">
         <span>أهلاً بكم في الموقع الرسمي لاتحاد دار النعيم للتنمية</span>
-        <a href="donations.html">❤️ ساهم في دعم مشروعات القرية الآن ←</a>
+        <div class="top-banner-actions"><a href="admin.html" class="admin-entry">🔐 دخول الإدارة</a><a href="donations.html">❤️ ساهم في دعم مشروعات القرية الآن ←</a></div>
     </div>
 </div>
 
