@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d5c28"><title>لوحة إدارة اتحاد دار النعيم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#0d5c28;--d:#09421c;--deep:#062e13;--gold:#d8ad55;--bg:#f3f8f4;--line:#d5e4da;--muted:#607267}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Cairo,Tahoma,sans-serif;color:#1f2e24;line-height:1.8}
+header{background:linear-gradient(120deg,var(--deep),var(--g));color:#fff;padding:22px 4%;border-bottom:5px solid var(--gold);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(20px,3vw,28px);margin:0}header p{margin:3px 0;color:#e4f2e7}
+main{width:min(1100px,94%);margin:24px auto 50px}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px;box-shadow:0 5px 18px #0d5c280c}
+h2{color:var(--d);font-size:20px;margin:0 0 14px}.muted,.hint{color:var(--muted);font-size:13px}
+label{display:block;font-weight:700;margin:10px 0 5px}input,textarea,select{width:100%;padding:11px 12px;border:1px solid #cbd9cf;border-radius:8px;font:inherit;background:#fff;color:#1f2e24}
+textarea{min-height:110px;resize:vertical}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+button{font:inherit;border:0;border-radius:8px;padding:10px 17px;background:var(--g);color:#fff;font-weight:700;cursor:pointer}
+button.secondary{background:#eaf5ee;color:var(--d);border:1px solid var(--line)}button.danger{background:#9b3025}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.status{padding:11px 14px;border-radius:8px;background:#fff9e9;border-right:4px solid var(--gold);margin:12px 0}
+.post{border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0;background:#fff}
+.post h3{margin:0;color:var(--d)}.post-meta{font-size:12px;color:var(--muted);margin:5px 0 10px}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;background:#eaf5ee;color:var(--d);font-size:12px;font-weight:700;margin-left:5px}
+.hidden{display:none!important}.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.card{padding:15px}}
+</style></head>
+<body>
+<header><div><h1>اتحاد دار النعيم للتنمية | الإدارة</h1><p>قرية دار النعيم - شرق سنار</p></div><div class="top-actions"><a href="index.html" style="color:white">عرض الموقع</a><button id="logoutBtn" class="secondary hidden" type="button">خروج</button></div></header>
+<main>
+<section id="loginCard" class="card"><h2>تسجيل دخول المدير</h2><p class="muted">استخدم حساب المدير المعتمد في Firebase.</p>
+<form id="loginForm"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required>
+<label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required>
+<div class="actions"><button type="submit">دخول</button></div></form><div id="loginStatus" class="status" role="status">يرجى تسجيل الدخول للمتابعة.</div></section>
+<section id="dashboard" class="hidden">
+<div class="card"><h2>إدارة الأخبار والمنشورات</h2><p class="muted">اختر القسم المطابق لصفحة الموقع. يمكنك حفظ المنشور مسودة أو نشره مباشرة.</p>
+<form id="postForm">
+<input type="hidden" id="postId">
+<div class="grid">
+<div><label for="title">عنوان المنشور *</label><input id="title" required maxlength="180"></div>
+<div><label for="category">القسم *</label><select id="category" required>
+<option value="أخبار الاتحاد">أخبار الاتحاد</option>
+<option value="الإعلانات">الإعلانات</option>
+<option value="المشروعات">المشروعات</option>
+<option value="الإنجازات">الإنجازات</option>
+<option value="معرض الصور والفيديو">معرض الصور والفيديو</option>
+<option value="المسابقات">المسابقات</option>
+<option value="الأخبار الرياضية">الأخبار الرياضية</option>
+<option value="الفرق الرياضية">الفرق الرياضية</option>
+<option value="البطولات الرياضية">البطولات الرياضية</option>
+<option value="المواهب الرياضية">المواهب الرياضية</option>
+</select></div></div>
+<label for="imageUrl">رابط الصورة (اختياري)</label><input id="imageUrl" type="url" placeholder="https://...">
+<label for="summary">ملخص المنشور</label><textarea id="summary" rows="3"></textarea>
+<label for="body">التفاصيل</label><textarea id="body" rows="7"></textarea>
+<div class="grid"><div><label for="date">تاريخ المنشور</label><input id="date" type="date"></div>
+<div><label for="status">حالة المنشور</label><select id="status"><option value="published">منشور</option><option value="draft">مسودة</option></select></div></div>
+<div class="actions"><button type="submit" id="saveBtn">حفظ المنشور</button><button type="button" class="secondary" id="resetBtn">منشور جديد / إلغاء التعديل</button></div>
+<div id="formStatus" class="status" role="status">املأ بيانات المنشور ثم احفظه.</div></form></div>
+<div class="card"><h2>المنشورات الحالية</h2><div class="grid"><div><label for="filterCategory">تصفية حسب القسم</label><select id="filterCategory"><option value="">كل الأقسام</option></select></div><div><label for="filterStatus">الحالة</label><select id="filterStatus"><option value="">الكل</option><option value="published">منشور</option><option value="draft">مسودة</option></select></div></div>
+<div class="actions"><button type="button" id="refreshBtn" class="secondary">تحديث القائمة</button></div><div id="postsList" aria-live="polite">جارٍ تحميل المنشورات...</div></div>
+</section>
+<div id="globalStatus" class="status hidden" role="status"></div>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyBO-14sgAGb9IEjW98tEtF_-7RLMRjykg",
+ authDomain: "dar-al-naeem-union.firebaseapp.com",
+ projectId: "dar-al-naeem-union",
+ storageBucket: "dar-al-naeem-union.firebasestorage.app",
+ messagingSenderId: "65313770148",
+ appId: "1:65313770148:web:88ea9c89d91b2dada07431",
+ measurementId: "G-3521JBV1JW"
+};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+const categories=[...$("category").options].map(o=>o.value);
+categories.forEach(c=>$("filterCategory").add(new Option(c,c)));
+let currentUser=null,allPosts=[];
+function showStatus(id,msg,isError=false){const el=$(id);el.textContent=msg;el.style.borderRightColor=isError?"#b33": "var(--gold)";}
+function setSession(user){$("loginCard").classList.toggle("hidden",!!user);$("dashboard").classList.toggle("hidden",!user);$("logoutBtn").classList.toggle("hidden",!user);}
+function resetForm(){$("postForm").reset();$("postId").value="";$("date").value=new Date().toISOString().slice(0,10);$("status").value="published";$("saveBtn").textContent="حفظ المنشور";}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function renderPosts(){
+ const cat=$("filterCategory").value,st=$("filterStatus").value;
+ const rows=allPosts.filter(p=>(!cat||p.category===cat)&&(!st||p.status===st));
+ const host=$("postsList");host.replaceChildren();
+ if(!rows.length){host.textContent="لا توجد منشورات مطابقة.";return;}
+ rows.sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+ rows.forEach(p=>{
+  const article=document.createElement("article");article.className="post";
+  article.innerHTML='<h3>'+esc(p.title||"منشور دون عنوان")+'</h3><div class="post-meta"><span class="pill">'+esc(p.category||"بلا قسم")+'</span><span class="pill">'+(p.status==="published"?"منشور":"مسودة")+'</span> · '+esc(p.date||"دون تاريخ")+'</div>'+(p.summary?'<p>'+esc(p.summary)+'</p>':"")+'<div class="actions"><button type="button" class="secondary edit">تعديل</button><button type="button" class="danger delete">حذف</button></div>';
+  article.querySelector(".edit").addEventListener("click",()=>editPost(p));
+  article.querySelector(".delete").addEventListener("click",()=>removePost(p));
+  host.appendChild(article);
+ });
+}
+function editPost(p){$("postId").value=p.id;$("title").value=p.title||"";$("category").value=categories.includes(p.category)?p.category:"أخبار الاتحاد";$("imageUrl").value=p.imageUrl||"";$("summary").value=p.summary||"";$("body").value=p.body||"";$("date").value=p.date||new Date().toISOString().slice(0,10);$("status").value=p.status||"draft";$("saveBtn").textContent="حفظ التعديلات";showStatus("formStatus","أنت تعدل منشوراً موجوداً. الحفظ سيحدّث المنشور نفسه دون إنشاء نسخة جديدة.");window.scrollTo({top:0,behavior:"smooth"});}
+async function loadPosts(){showStatus("formStatus","جارٍ تحميل المنشورات...");const snap=await getDocs(collection(db,"posts"));allPosts=snap.docs.map(d=>({id:d.id,...d.data()}));renderPosts();showStatus("formStatus","تم تحميل "+allPosts.length+" منشوراً.");}
+async function removePost(p){if(!confirm('هل تريد حذف المنشور "'+(p.title||"دون عنوان")+'" نهائياً؟'))return;try{await deleteDoc(doc(db,"posts",p.id));await loadPosts();showStatus("formStatus","تم حذف المنشور.");}catch(e){showStatus("formStatus","تعذر الحذف: "+e.message,true);}}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();showStatus("loginStatus","جارٍ التحقق من بيانات الدخول...");try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);}catch(err){showStatus("loginStatus","تعذر تسجيل الدخول: "+err.message,true);}});
+$("logoutBtn").addEventListener("click",()=>signOut(auth));
+onAuthStateChanged(auth,async user=>{
+ currentUser=user||null;
+ if(!user){setSession(null);return;}
+ try{const adminSnap=await getDoc(doc(db,"admins",user.uid));if(!adminSnap.exists()||adminSnap.data().role!=="admin"){await signOut(auth);setSession(null);showStatus("loginStatus","هذا الحساب غير مسجل كمدير مخوّل.",true);return;}
+ setSession(user);resetForm();await loadPosts();
+ }catch(err){setSession(null);showStatus("loginStatus","تعذر التحقق من صلاحيات المدير: "+err.message,true);}
+});
+$("postForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!currentUser)return;
+ const id=$("postId").value;
+ const data={title:$("title").value.trim(),category:$("category").value,imageUrl:$("imageUrl").value.trim(),summary:$("summary").value.trim(),body:$("body").value.trim(),date:$("date").value||new Date().toISOString().slice(0,10),publisher:currentUser.email||"إدارة الاتحاد",status:$("status").value,updatedAt:serverTimestamp()};
+ if(!data.title){showStatus("formStatus","يرجى كتابة عنوان المنشور.",true);return;}
+ try{if(id){await updateDoc(doc(db,"posts",id),data);showStatus("formStatus","تم تحديث المنشور الموجود دون إنشاء نسخة جديدة.");}else{data.createdAt=serverTimestamp();await addDoc(collection(db,"posts"),data);showStatus("formStatus","تم حفظ المنشور الجديد.");}resetForm();await loadPosts();}catch(err){showStatus("formStatus","تعذر الحفظ: "+err.message,true);}
+});
+$("resetBtn").addEventListener("click",resetForm);
+$("refreshBtn").addEventListener("click",()=>loadPosts().catch(e=>showStatus("formStatus","تعذر تحديث القائمة: "+e.message,true)));
+$("filterCategory").addEventListener("change",renderPosts);$("filterStatus").addEventListener("change",renderPosts);
+resetForm();
+</script></body></html>
