@@ -960,35 +960,97 @@ footer a:hover {
 
 <body id="top">
 
-<!-- الشريط العلوي المدمج -->
+<!-- الشريط العلوي: ترحيب ورابط المساهمة فقط -->
 <div class="top-banner">
-    <div class="top-banner-inner">
-        <span>أهلاً بكم في الموقع الرسمي لاتحاد دار النعيم للتنمية</span>
-        <div class="top-banner-actions"><a href="admin.html" class="admin-entry">🔐 دخول الإدارة</a><a href="donations.html">❤️ ساهم في دعم مشروعات القرية الآن ←</a></div>
-    </div>
+  <div class="top-banner-inner">
+    <span>أهلاً بكم في الموقع الرسمي لاتحاد دار النعيم للتنمية</span>
+    <a href="donations.html">ساهم في دعم مشروعات القرية الآن ←</a>
+  </div>
 </div>
 
-<!-- رأس الموقع -->
-<header>
-    <div class="header-content">
-        <a href="index.html" class="logo">
-            <!-- تأكد من وضع صورة الشعار بنفس الاسم logo.png -->
-            <img src="logo.png" alt="شعار اتحاد دار النعيم للتنمية" class="logo-img">
-            <div>
-                <h1>اتحاد دار النعيم للتنمية</h1>
-                <p>منصة التواصل والتنمية المجتمعية — شرق سنار</p>
-            </div>
-        </a>
-
-        <div class="header-message">
-            معاً من أجل الوحدة والتعاون والتنمية
-        </div>
+<!-- قائمتان منسدلتان على جانبي الصفحة -->
+<nav class="home-side-menus" aria-label="القوائم الرئيسية">
+  <details class="home-menu home-menu-right">
+    <summary>القائمة الرئيسية</summary>
+    <div class="home-menu-panel">
+      <a href="index.html">الرئيسية</a>
+      <a href="about.html">عن الاتحاد</a>
+      <a href="goals.html">أهداف الاتحاد</a>
+      <a href="history.html">تاريخ الاتحاد</a>
+      <a href="structure.html">الهيكل التنظيمي</a>
+      <a href="members.html">أعضاء الاتحاد</a>
+      <a href="senate.html">مجلس الشيوخ</a>
+      <a href="executive.html">المكتب التنفيذي</a>
+      <a href="projects.html">المشروعات</a>
+      <a href="news.html">الأخبار والإعلانات</a>
+      <a href="achievements.html">الإنجازات</a>
+      <a href="gallery.html">معرض الصور والفيديو</a>
+      <a href="ads.html">الإعلانات</a>
+      <a href="donations.html">المساهمات والتبرعات</a>
     </div>
-</header>
+  </details>
 
-<!-- القائمة الرئيسية المختصرة والمثبتة -->
-<nav id="siteNavigation" aria-label="التنقل الرئيسي"></nav>
-<script src="navigation.js" defer></script>
+  <details class="home-menu home-menu-left">
+    <summary>المجتمع والخدمات</summary>
+    <div class="home-menu-panel">
+      <a href="competitions.html">المسابقات</a>
+      <a href="figures.html">شخصيات دار النعيم</a>
+      <a href="sports.html">الرياضة</a>
+      <a href="sports-news.html">الأخبار الرياضية</a>
+      <a href="sports-teams.html">الفرق الرياضية</a>
+      <a href="sports-tournaments.html">البطولات</a>
+      <a href="sports-talents.html">المواهب</a>
+      <a href="rooms.html">الغرف</a>
+      <a href="forums.html">المنتديات</a>
+      <a href="topics.html">مواضيع المنتديات</a>
+      <a href="suggestions.html">المقترحات والشكاوى</a>
+      <a href="contact.html">اتصل بنا</a>
+      <a href="admin.html">دخول الإدارة</a>
+    </div>
+  </details>
+</nav>
+
+<style>
+.top-banner{background:linear-gradient(90deg,#062e13,#0d5c28);color:#fff;padding:13px 18px;border-bottom:3px solid #d8ad55}
+.top-banner-inner{max-width:1200px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top-banner-inner span{font-size:17px;font-weight:800}
+.top-banner-inner>a{color:#ffe3a0;font-weight:800;text-decoration:none;padding:7px 13px;border:1px solid #d8ad55;border-radius:8px}
+.top-banner-inner>a:hover{background:#d8ad55;color:#062e13}
+.home-side-menus{position:relative;z-index:50;display:flex;justify-content:space-between;align-items:flex-start;gap:15px;padding:12px max(3%,calc((100% - 1200px)/2));background:#f3f8f4;border-bottom:1px solid #d5e4da}
+.home-menu{position:relative}
+.home-menu summary{list-style:none;cursor:pointer;background:#0d5c28;color:#fff;padding:10px 22px;border:1px solid #d8ad55;border-radius:9px;font-weight:800;min-width:180px;text-align:center;box-shadow:0 3px 10px #00000012}
+.home-menu summary::-webkit-details-marker{display:none}
+.home-menu summary:after{content:" ▾";color:#ffe3a0}
+.home-menu[open] summary{background:#09421c}
+.home-menu-panel{position:absolute;top:calc(100% + 7px);width:min(280px,88vw);max-height:70vh;overflow-y:auto;background:#fff;border:1px solid #d8ad55;border-radius:10px;padding:7px;box-shadow:0 10px 28px #0003;display:grid;gap:3px}
+.home-menu-right .home-menu-panel{right:0}
+.home-menu-left .home-menu-panel{left:0}
+.home-menu-panel a{display:block;padding:9px 12px;color:#174b28;text-decoration:none;border-radius:7px;font-weight:700}
+.home-menu-panel a:hover,.home-menu-panel a:focus{background:#eaf5ee;color:#0d5c28}
+@media(max-width:600px){
+ .top-banner-inner{justify-content:center;text-align:center}
+ .top-banner-inner span{font-size:15px}
+ .home-side-menus{padding:10px 12px;gap:8px}
+ .home-menu{flex:1;min-width:0}
+ .home-menu summary{min-width:0;padding:10px 6px;font-size:13px}
+ .home-menu-panel{position:fixed;top:120px;max-height:65vh;width:min(260px,46vw)}
+ .home-menu-right .home-menu-panel{right:8px}
+ .home-menu-left .home-menu-panel{left:8px}
+}
+</style>
+
+<script>
+document.addEventListener("click",function(event){
+ document.querySelectorAll(".home-menu[open]").forEach(function(menu){
+  if(!menu.contains(event.target))menu.removeAttribute("open");
+ });
+});
+document.querySelectorAll(".home-menu").forEach(function(menu){
+ menu.addEventListener("toggle",function(){
+  if(menu.open)document.querySelectorAll(".home-menu").forEach(function(other){if(other!==menu)other.removeAttribute("open")});
+ });
+});
+</script>
 
 <!-- الواجهة الرئيسية -->
 <section class="hero">
@@ -1073,40 +1135,6 @@ footer a:hover {
         </div>
     </div>
 
-    <!-- الوصول السريع -->
-    <section class="section">
-        <h2 class="section-title">الوصول السريع</h2>
-        <div class="cards">
-            <div class="card">
-                <div class="symbol">🏗️</div>
-                <h3>المشروعات</h3>
-                <p>تابع سير العمل في المشروعات التنموية والخدمية.</p>
-                <a href="projects.html">عرض المشروعات</a>
-            </div>
-
-            <div class="card">
-                <div class="symbol">💬</div>
-                <h3>الغرف</h3>
-                <p>تواصل مع أبناء القرية في غرف الحوار المباشر.</p>
-                <a href="rooms.html">استعراض الغرف</a>
-            </div>
-
-            <div class="card">
-                <div class="symbol">🗣️</div>
-                <h3>المنتديات</h3>
-                <p>شارك في النقاشات وتبادل الآراء والأفكار البناءة.</p>
-                <a href="forums.html">دخول المنتديات</a>
-            </div>
-
-            <div class="card">
-                <div class="symbol">📰</div>
-                <h3>الأخبار</h3>
-                <p>اطلع على أحدث أخبار الاتحاد والأنشطة والمستجدات.</p>
-                <a href="news.html">عرض الأخبار</a>
-            </div>
-        </div>
-    </section>
-
     <!-- جديد الموقع -->
     <section class="section">
         <h2 class="section-title">جديد الموقع والمشروعات</h2>
@@ -1187,17 +1215,7 @@ footer a:hover {
 
 <a href="#top" class="back-top" aria-label="العودة للأعلى">↑</a>
 
-<!-- سكريبت بسيط لإغلاق القوائم المنسدلة تلقائياً عند فتح قائمة أخرى أو النقر خارجها -->
-<script>
-document.addEventListener('click', function(e) {
-    const dropdowns = document.querySelectorAll('details.dropdown');
-    dropdowns.forEach(drop => {
-        if (!drop.contains(e.target)) {
-            drop.removeAttribute('open');
-        }
-    });
-});
-</script>
+
 
 
 <script>
