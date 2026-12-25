@@ -43,7 +43,7 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
 const firebaseConfig = {
@@ -76,10 +76,9 @@ async function startRoom() {
   sendBtn.disabled = true;
   try {
     await signInAnonymously(auth);
-    const messagesQuery = query(collection(db, "messages"), orderBy("createdAt", "asc"), limit(100));
-    onSnapshot(messagesQuery, (snapshot) => {
+    onSnapshot(collection(db, "messages"), (snapshot) => {
       chatBox.replaceChildren();
-      snapshot.forEach((item) => {
+      snapshot.docs.forEach((item) => {
         const data = item.data();
         const card = document.createElement("article");
         card.style.cssText = "padding:10px;margin:8px 0;background:#fff;border:1px solid #d5e4da;border-radius:8px";
