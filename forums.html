@@ -22,7 +22,8 @@ footer{background:var(--deep);color:#dce8df;text-align:center;padding:20px;borde
 @media(max-width:600px){nav{justify-content:flex-start}.intro,.forum-card{padding:16px}}
 </style></head><body>
 <header><h1>اتحاد دار النعيم للتنمية</h1><p>منتديات الحوار والنقاش</p></header>
-<nav><a href="index.html">الرئيسية</a><a href="rooms.html">الغرف</a><a href="forums.html">المنتديات</a></nav>
+<nav id="siteNavigation" aria-label="التنقل الرئيسي"></nav>
+<script src="navigation.js" defer></script>
 <main>
 <section class="intro"><h2>منتديات الاتحاد</h2><p>مساحة للحوار وتبادل الأفكار والمقترحات من أجل تنمية قرية دار النعيم.</p></section>
 <section id="forumList" class="grid" aria-live="polite"></section>
