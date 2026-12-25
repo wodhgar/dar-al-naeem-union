@@ -45,8 +45,8 @@ button.secondary{background:#eaf5ee;color:var(--d);border:1px solid var(--line)}
 <option value="المسابقات">المسابقات</option>
 <option value="الأخبار الرياضية">الأخبار الرياضية</option>
 <option value="الفرق الرياضية">الفرق الرياضية</option>
-<option value="البطولات الرياضية">البطولات الرياضية</option>
-<option value="المواهب الرياضية">المواهب الرياضية</option>
+<option value="البطولات">البطولات</option>
+<option value="المواهب">المواهب</option>
 </select></div></div>
 <label for="imageUrl">رابط الصورة (اختياري)</label><input id="imageUrl" type="url" placeholder="https://...">
 <label for="summary">ملخص المنشور</label><textarea id="summary" rows="3"></textarea>
@@ -97,7 +97,8 @@ function renderPosts(){
   host.appendChild(article);
  });
 }
-function editPost(p){$("postId").value=p.id;$("title").value=p.title||"";$("category").value=categories.includes(p.category)?p.category:"أخبار الاتحاد";$("imageUrl").value=p.imageUrl||"";$("summary").value=p.summary||"";$("body").value=p.body||"";$("date").value=p.date||new Date().toISOString().slice(0,10);$("status").value=p.status||"draft";$("saveBtn").textContent="حفظ التعديلات";showStatus("formStatus","أنت تعدل منشوراً موجوداً. الحفظ سيحدّث المنشور نفسه دون إنشاء نسخة جديدة.");window.scrollTo({top:0,behavior:"smooth"});}
+const legacyCategoryMap={"البطولات الرياضية":"البطولات","المواهب الرياضية":"المواهب"};
+function editPost(p){$("postId").value=p.id;$("title").value=p.title||"";$("category").value=categories.includes(p.category)?p.category:(legacyCategoryMap[p.category]||"أخبار الاتحاد");$("imageUrl").value=p.imageUrl||"";$("summary").value=p.summary||"";$("body").value=p.body||"";$("date").value=p.date||new Date().toISOString().slice(0,10);$("status").value=p.status||"draft";$("saveBtn").textContent="حفظ التعديلات";showStatus("formStatus","أنت تعدل منشوراً موجوداً. الحفظ سيحدّث المنشور نفسه دون إنشاء نسخة جديدة.");window.scrollTo({top:0,behavior:"smooth"});}
 async function loadPosts(){showStatus("formStatus","جارٍ تحميل المنشورات...");const snap=await getDocs(collection(db,"posts"));allPosts=snap.docs.map(d=>({id:d.id,...d.data()}));renderPosts();showStatus("formStatus","تم تحميل "+allPosts.length+" منشوراً.");}
 async function removePost(p){if(!confirm('هل تريد حذف المنشور "'+(p.title||"دون عنوان")+'" نهائياً؟'))return;try{await deleteDoc(doc(db,"posts",p.id));await loadPosts();showStatus("formStatus","تم حذف المنشور.");}catch(e){showStatus("formStatus","تعذر الحذف: "+e.message,true);}}
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();showStatus("loginStatus","جارٍ التحقق من بيانات الدخول...");try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);}catch(err){showStatus("loginStatus","تعذر تسجيل الدخول: "+err.message,true);}});
