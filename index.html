@@ -534,9 +534,13 @@ main {
 .home-ad-label{font-size:13px;color:#718176;border:1px solid #cbd9cf;border-radius:20px;padding:3px 12px;background:#fff}
 .home-ad-inner a{color:#0d5c28;text-decoration:none;font-weight:700;font-size:15px}
 .home-ad-inner a:hover{text-decoration:underline}
-.home-support-cta{text-align:center;padding:12px 10px 20px}
+.home-support-cta{text-align:center;padding:12px 10px 16px}
 .home-support-cta .community-donate-link{display:inline-block;margin:0;min-width:260px;text-align:center}
-.home-proposals-section{margin-top:0}
+.home-proposals-card{max-width:760px;margin:0 auto 20px;padding:17px 20px;text-align:center;background:#fff;border:1px solid #d8ad55;border-right:5px solid #0d5c28;border-radius:12px;box-shadow:0 3px 12px rgba(6,46,19,.07)}
+.home-proposals-card h2{margin:0 0 7px;color:#0d5c28;font-size:20px}
+.home-proposals-card p{margin:0 0 12px;color:#59665d;font-size:14px}
+.home-proposals-card a{display:inline-block;padding:8px 18px;border-radius:7px;background:#edf5ef;color:#0d5c28;text-decoration:none;font-weight:800;border:1px solid #cbdccf}
+.home-proposals-card a:hover{background:#0d5c28;color:#fff}
 .home-search-section{max-width:760px;margin:0 auto 28px}
 .home-search-section .search-box{width:100%;max-width:none}
 .community-donate-link{display:inline-block;margin:14px 8px 0;background:#d8ad55;color:#062e13;text-decoration:none;padding:10px 22px;border-radius:8px;font-weight:800}
@@ -1111,35 +1115,20 @@ document.querySelectorAll(".home-menu").forEach(function(menu){
         <a href="donations.html" class="community-donate-link">ساهم في دعم مشروعات القرية الآن ←</a>
     </section>
 
-    <!-- المقترحات والمبادرات -->
-    <section class="section home-proposals-section">
-        <h2 class="section-title">المقترحات والمبادرات</h2>
-        <p class="section-description">لديك فكرة أو مبادرة تخدم القرية؟ شاركها مباشرة مع المكتب التنفيذي.</p>
-        <div class="content-list">
-            <article class="list-item">
-                <h3>المقترحات والمبادرات</h3>
-                <p>لديك فكرة أو مبادرة تخدم القرية؟ شاركها مباشرة مع المكتب التنفيذي.</p>
-                <span class="meta">صوت المجتمع</span>
-                <a href="suggestions.html">أرسل مقترحك ←</a>
-            </article>
-        </div>
+    <!-- صندوق المقترحات والمبادرات -->
+    <section class="home-proposals-card" aria-labelledby="homeProposalsTitle">
+        <h2 id="homeProposalsTitle">المقترحات والمبادرات</h2>
+        <p>فكرتك ومبادرتك يمكن أن تسهم في خدمة دار النعيم وتطويرها.</p>
+        <a href="suggestions.html">شارك بمقترحك أو مبادرتك ←</a>
     </section>
 
-    <!-- البحث في الأخبار -->
+    <!-- البحث في الأخبار والمشروعات -->
     <div class="home-search-section">
         <form class="search-box" action="search.html" method="get">
             <input type="search" name="q" placeholder="ابحث عن الأخبار والمشروعات..." aria-label="البحث في الموقع">
             <button type="submit">بحث</button>
         </form>
     </div>
-
-    <!-- التواصل المجتمعي -->
-    <section class="community-connect">
-        <h2>انضم إلى قنوات التواصل الرسمية للاتحاد</h2>
-        <p>ابقَ على اطلاع دائم بكل جديد عبر مجموعات وقنوات التواصل الاجتماعي.</p>
-        <a href="contact.html" class="whatsapp-button">تواصل معنا وانضم للمجموعات</a>
-        <a href="donations.html" class="community-donate-link">ساهم في دعم مشروعات القرية الآن ←</a>
-    </section>
 
 </main>
 
