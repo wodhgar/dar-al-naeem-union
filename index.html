@@ -534,6 +534,11 @@ main {
 .home-ad-label{font-size:13px;color:#718176;border:1px solid #cbd9cf;border-radius:20px;padding:3px 12px;background:#fff}
 .home-ad-inner a{color:#0d5c28;text-decoration:none;font-weight:700;font-size:15px}
 .home-ad-inner a:hover{text-decoration:underline}
+.home-support-cta{text-align:center;padding:12px 10px 20px}
+.home-support-cta .community-donate-link{display:inline-block;margin:0;min-width:260px;text-align:center}
+.home-proposals-section{margin-top:0}
+.home-search-section{max-width:760px;margin:0 auto 28px}
+.home-search-section .search-box{width:100%;max-width:none}
 .community-donate-link{display:inline-block;margin:14px 8px 0;background:#d8ad55;color:#062e13;text-decoration:none;padding:10px 22px;border-radius:8px;font-weight:800}
 .community-donate-link:hover{background:#b98d34;color:#fff}
 .hero{padding-top:52px}
@@ -1101,67 +1106,16 @@ document.querySelectorAll(".home-menu").forEach(function(menu){
 
 <main class="container">
 
-    <!-- قسم التبرعات البارز -->
-    <section class="donation-spotlight" id="donations">
-        <div class="donation-grid">
-            <div>
-                <span class="donation-badge">بوابة العطاء والتكافل</span>
-                <h2>ساهم معنا في إعمار وتنمية دار النعيم</h2>
-                <p>
-                    مساهمتك المباشرة تدعم مشروعات المياه، التعليم، الصحة، والتكافل الاجتماعي
-                    لأهلنا في دار النعيم. كل مساهمة تصنع فرقاً حقيقياً ومستداماً.
-                </p>
-                <div class="donation-ways">
-                    <span>✓ دعم المشروعات الخدمية</span>
-                    <span>✓ كفالة الأسر المتعففة</span>
-                    <span>✓ تطوير المدارس والمراكز</span>
-                </div>
-            </div>
-
-            <div class="donation-card-box">
-                <h3>حملة دعم المشروعات الحالية</h3>
-                <p style="color: var(--muted); font-size: 14px;">نسبة التغطية المستهدفة لهذا الربع</p>
-                <div class="progress-wrap">
-                    <div class="progress-fill"></div>
-                </div>
-                <div class="progress-meta">
-                    <span>تم جمع: 68%</span>
-                    <span>الهدف: 100%</span>
-                </div>
-                <a href="donations.html" class="donate-cta-full">انتقل لصفحة التبرع والحسابات ←</a>
-            </div>
-        </div>
+    <!-- رابط دعم مشروعات القرية -->
+    <section class="home-support-cta">
+        <a href="donations.html" class="community-donate-link">ساهم في دعم مشروعات القرية الآن ←</a>
     </section>
 
-    <!-- البحث وآخر الأخبار -->
-    <div class="tools-row">
-        <form class="search-box" action="search.html" method="get">
-            <input type="search" name="q" placeholder="ابحث عن الأخبار والمشروعات..." aria-label="البحث في الموقع">
-            <button type="submit">بحث</button>
-        </form>
-
-    </div>
-
-    <!-- جديد الموقع -->
-    <section class="section">
-        <h2 class="section-title">جديد الموقع والمشروعات</h2>
-        <p class="section-description">تعرف على أحدث الصفحات والإضافات والأنشطة المنشورة.</p>
-
+    <!-- المقترحات والمبادرات -->
+    <section class="section home-proposals-section">
+        <h2 class="section-title">المقترحات والمبادرات</h2>
+        <p class="section-description">لديك فكرة أو مبادرة تخدم القرية؟ شاركها مباشرة مع المكتب التنفيذي.</p>
         <div class="content-list">
-            <article class="list-item">
-                <h3>مرحباً بكم في منصة الاتحاد</h3>
-                <p>تابعوا جديد الموقع وأقسامه المختلفة وشاركوا في بناء مجتمع متكافل.</p>
-                <span class="meta">منصة الاتحاد</span>
-                <a href="news.html">التفاصيل ←</a>
-            </article>
-
-            <article class="list-item">
-                <h3>المشروعات والإنجازات</h3>
-                <p>تعرف على المشروعات التنموية المنجزة وقيد التنفيذ في دار النعيم.</p>
-                <span class="meta">التنمية المجتمعية</span>
-                <a href="projects.html">اكتشف المشروعات ←</a>
-            </article>
-
             <article class="list-item">
                 <h3>المقترحات والمبادرات</h3>
                 <p>لديك فكرة أو مبادرة تخدم القرية؟ شاركها مباشرة مع المكتب التنفيذي.</p>
@@ -1170,6 +1124,14 @@ document.querySelectorAll(".home-menu").forEach(function(menu){
             </article>
         </div>
     </section>
+
+    <!-- البحث في الأخبار -->
+    <div class="home-search-section">
+        <form class="search-box" action="search.html" method="get">
+            <input type="search" name="q" placeholder="ابحث عن الأخبار والمشروعات..." aria-label="البحث في الموقع">
+            <button type="submit">بحث</button>
+        </form>
+    </div>
 
     <!-- التواصل المجتمعي -->
     <section class="community-connect">
