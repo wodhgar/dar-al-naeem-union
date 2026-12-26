@@ -524,6 +524,20 @@ main {
     background: var(--dark);
 }
 
+/* شريط الأخبار والمساحة الإعلانية أعلى الواجهة */
+.home-ticker-wrap{margin-top:14px;margin-bottom:10px}
+.home-ticker-wrap .news-bar{min-height:48px}
+.home-ad-area{margin-top:0;margin-bottom:22px}
+.home-ad-inner{min-height:72px;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;background:linear-gradient(110deg,#f8fbf9,#edf5ef);border:1px solid #d5e4da;border-radius:11px;padding:14px 18px;color:#637469}
+.home-ad-label{font-size:13px;color:#718176;border:1px solid #cbd9cf;border-radius:20px;padding:3px 12px;background:#fff}
+.home-ad-inner a{color:#0d5c28;text-decoration:none;font-weight:700;font-size:15px}
+.home-ad-inner a:hover{text-decoration:underline}
+.community-donate-link{display:inline-block;margin:14px 8px 0;background:#d8ad55;color:#062e13;text-decoration:none;padding:10px 22px;border-radius:8px;font-weight:800}
+.community-donate-link:hover{background:#b98d34;color:#fff}
+.hero{padding-top:52px}
+.hero-label{font-size:18px;font-weight:800;padding:8px 24px}
+@media(max-width:600px){.home-ad-inner{gap:8px;padding:12px}.community-donate-link{display:block;margin:12px auto 0;width:fit-content}.home-ticker-wrap{width:96%}}
+
 /* البحث والأخبار */
 .tools-row {
     display: grid;
@@ -960,11 +974,10 @@ footer a:hover {
 
 <body id="top">
 
-<!-- الشريط العلوي: ترحيب ورابط المساهمة فقط -->
+<!-- الشريط العلوي: رسالة الترحيب -->
 <div class="top-banner">
   <div class="top-banner-inner">
     <span>أهلاً بكم في الموقع الرسمي لاتحاد دار النعيم للتنمية</span>
-    <a href="donations.html">ساهم في دعم مشروعات القرية الآن ←</a>
   </div>
 </div>
 
@@ -1052,11 +1065,27 @@ document.querySelectorAll(".home-menu").forEach(function(menu){
 });
 </script>
 
+<!-- شريط الأخبار المتحرك أسفل القوائم -->
+<div class="container home-ticker-wrap">
+  <div class="news-bar">
+    <div class="news-label">آخر الأخبار</div>
+    <div class="news-track" id="homeNewsTicker">جارٍ تحميل آخر الأخبار...</div>
+  </div>
+</div>
+
+<!-- مساحة إعلانية هادئة أسفل شريط الأخبار -->
+<section class="container home-ad-area" aria-label="المساحة الإعلانية">
+  <div class="home-ad-inner">
+    <span class="home-ad-label">مساحة إعلانية</span>
+    <a href="ads.html">الإعلانات والفرص المجتمعية</a>
+  </div>
+</section>
+
 <!-- الواجهة الرئيسية -->
 <section class="hero">
     <div class="hero-content">
         <span class="hero-label">الموقع الرسمي للاتحاد</span>
-        <h2>معاً من أجل التنمية</h2>
+        
         <p>
             اتحاد دار النعيم للتنمية، مساحة تجمع أبناء القرية وتوحد جهودهم
             من أجل الوحدة والتعاون والتكافل وخدمة المجتمع.
@@ -1069,26 +1098,6 @@ document.querySelectorAll(".home-menu").forEach(function(menu){
 </section>
 
 <main class="container">
-
-    <!-- شريط الإحصائيات -->
-    <div class="stats-bar">
-        <div class="stat-item">
-            <span class="stat-number">+15</span>
-            <span class="stat-label">مشروعاً تنموياً</span>
-        </div>
-        <div class="stat-item">
-            <span class="stat-number">+350</span>
-            <span class="stat-label">عضو ومساهم</span>
-        </div>
-        <div class="stat-item">
-            <span class="stat-number">100%</span>
-            <span class="stat-label">شفافية مالية وتقارير</span>
-        </div>
-        <div class="stat-item">
-            <span class="stat-number">24/7</span>
-            <span class="stat-label">تواصل مجتمعي مستمر</span>
-        </div>
-    </div>
 
     <!-- قسم التبرعات البارز -->
     <section class="donation-spotlight" id="donations">
@@ -1129,10 +1138,6 @@ document.querySelectorAll(".home-menu").forEach(function(menu){
             <button type="submit">بحث</button>
         </form>
 
-        <div class="news-bar">
-            <div class="news-label">آخر الأخبار</div>
-            <div class="news-track" id="homeNewsTicker">جارٍ تحميل آخر الأخبار...</div>
-        </div>
     </div>
 
     <!-- جديد الموقع -->
@@ -1169,16 +1174,7 @@ document.querySelectorAll(".home-menu").forEach(function(menu){
         <h2>انضم إلى قنوات التواصل الرسمية للاتحاد</h2>
         <p>ابقَ على اطلاع دائم بكل جديد عبر مجموعات وقنوات التواصل الاجتماعي.</p>
         <a href="contact.html" class="whatsapp-button">تواصل معنا وانضم للمجموعات</a>
-    </section>
-
-    <!-- الإعلانات (مؤخرة لأسفل الصفحة) -->
-    <section class="section">
-        <h2 class="section-title">الإعلانات والفعاليات</h2>
-        <div class="ads-box">
-            <h3>مساحة الإعلانات المجتمعية</h3>
-            <p>تابع أحدث الإعلانات والمناشط والفعاليات المنشورة لأبناء القرية.</p>
-            <a href="ads.html" class="about-link">جميع الإعلانات</a>
-        </div>
+        <a href="donations.html" class="community-donate-link">ساهم في دعم مشروعات القرية الآن ←</a>
     </section>
 
 </main>
