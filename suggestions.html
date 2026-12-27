@@ -599,18 +599,16 @@ document.addEventListener('click', function(e) {
     });
 });
 
-// معالجة إرسال النموذج عبر الموقع وإصدار رقم مرجعي
+// لا نعرض رقم متابعة وهمياً: لا توجد حالياً قناة حفظ آمنة مربوطة بهذا النموذج.
 const proposalForm = document.getElementById('proposalForm');
 const successBox = document.getElementById('successBox');
-const ticketCode = document.getElementById('ticketCode');
-
-proposalForm.addEventListener('submit', function(e) {
-    e.preventDefault();
-    const randomNum = Math.floor(100 + Math.random() * 900);
-    ticketCode.textContent = 'DN-2026-' + randomNum;
-    successBox.style.display = 'block';
-    successBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
-});
+if (proposalForm) {
+    proposalForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (successBox) successBox.style.display = 'none';
+        alert('لم يتم إرسال المقترح أو حفظه بعد. قناة الإرسال الإلكتروني قيد الإعداد، ولن نعرض رقم متابعة قبل تأكيد استلام البيانات فعلياً.');
+    });
+}
 
 // إرسال بيانات النموذج مباشرة عبر واتساب المكتب التنفيذي
 document.getElementById('sendWhatsAppBtn').addEventListener('click', function() {
@@ -638,10 +636,14 @@ document.getElementById('sendWhatsAppBtn').addEventListener('click', function() 
 • *التفاصيل:*
 ${details}`;
 
-    // ضع رقم واتساب المكتب التنفيذي الرسمي مكان 249000000000
-    const execWhatsApp = '249000000000';
-    const url = `https://wa.me{execWhatsApp}?text=${encodeURIComponent(message)}`;
-    window.open(url, '_blank');
+    // لا يُفعّل الإرسال قبل إدخال رقم واتساب المكتب التنفيذي الحقيقي.
+    const execWhatsApp = '';
+    if (!execWhatsApp) {
+        alert('لم يُضف رقم واتساب المكتب التنفيذي الرسمي بعد؛ لم يتم إرسال بياناتك.');
+        return;
+    }
+    const url = 'https://wa.me/' + execWhatsApp + '?text=' + encodeURIComponent(message);
+    window.open(url, '_blank', 'noopener');
 });
 </script>
 
