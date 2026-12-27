@@ -29,19 +29,35 @@
   }
   function render(box,items,limit){
     box.replaceChildren();
-    if(!items.length){make("div","posts-empty","لا توجد منشورات معتمدة في هذا القسم حالياً.",box);return;}
+    const isAdBanner=box.hasAttribute("data-ad-banner");
+    if(!items.length){
+      make("div",isAdBanner?"home-ad-empty":"posts-empty",isAdBanner?"لا توجد إعلانات منشورة حالياً. ستظهر أحدث الإعلانات هنا تلقائياً عند نشرها من لوحة الإدارة.":"لا توجد منشورات معتمدة في هذا القسم حالياً.",box);
+      return;
+    }
     items.sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
     if(limit)items=items.slice(0,limit);
-    items.forEach(p=>{
+    if(isAdBanner){
+      const item=items[0];
+      const card=make("div","home-ad-card",undefined,box);
+      const link=make("a","",undefined,card);link.href="ads.html";link.setAttribute("aria-label","عرض الإعلان: "+(item.title||"إعلان الاتحاد"));
+      if(item.imageUrl){const img=make("img","",undefined,link);img.src=item.imageUrl;img.alt=item.title||"صورة الإعلان";img.loading="lazy";img.onerror=()=>img.remove();}
+      const copy=make("span","home-ad-card-copy",undefined,link);
+      make("strong","",item.title||"إعلان من الاتحاد",copy);
+      const summary=item.summary||item.body||"";
+      if(summary)make("span","",summary.length>150?summary.slice(0,147)+"...":summary,copy);
+      make("span","home-ad-more","تفاصيل الإعلان ←",card);
+      return;
+    }
+    items.forEach(item=>{
       const card=make("article","published-post",undefined,box);
-      if(p.imageUrl){const img=make("img","published-post-image",undefined,card);img.src=p.imageUrl;img.alt=p.title||"صورة المنشور";img.loading="lazy";img.onerror=()=>img.remove();}
+      if(item.imageUrl){const img=make("img","published-post-image",undefined,card);img.src=item.imageUrl;img.alt=item.title||"صورة المنشور";img.loading="lazy";img.onerror=()=>img.remove();}
       const content=make("div","published-post-content",undefined,card);
-      make("span","published-post-category",canonical(p.category)||"منشور من الاتحاد",content);
-      make("h3","",p.title||"منشور من الاتحاد",content);
-      const excerpt=p.summary||p.body||"";
+      make("span","published-post-category",canonical(item.category)||"منشور من الاتحاد",content);
+      make("h3","",item.title||"منشور من الاتحاد",content);
+      const excerpt=item.summary||item.body||"";
       if(excerpt)make("p","published-post-summary",excerpt.length>190?excerpt.slice(0,187)+"...":excerpt,content);
-      if(!limit&&p.body)make("p","published-post-body",p.body,content);
-      make("div","published-post-meta","تاريخ النشر: "+(p.date||"غير محدد")+" · الناشر: "+(p.publisher||"اتحاد دار النعيم"),content);
+      if(!limit&&item.body)make("p","published-post-body",item.body,content);
+      make("div","published-post-meta","تاريخ النشر: "+(item.date||"غير محدد")+" · الناشر: "+(item.publisher||"اتحاد دار النعيم"),content);
     });
   }
   document.querySelectorAll("[data-post-filter], [data-post-category]").forEach(box=>{
