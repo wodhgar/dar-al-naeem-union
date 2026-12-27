@@ -1,0 +1,62 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == "admin";
+    }
+    function publishedPost(postId) {
+      return exists(/databases/$(database)/documents/posts/$(postId))
+        && get(/databases/$(database)/documents/posts/$(postId)).data.status == "published";
+    }
+
+    match /messages/{messageId} {
+      allow read, write: if signedIn();
+    }
+
+    match /admins/{adminId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /posts/{postId} {
+      allow read: if resource.data.status == "published" || isAdmin();
+      allow create, update, delete: if isAdmin();
+
+      match /likes/{userId} {
+        allow read: if publishedPost(postId) || isAdmin();
+        allow create: if signedIn()
+          && publishedPost(postId)
+          && request.auth.uid == userId
+          && request.resource.data.keys().hasOnly(["uid", "createdAt"])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.createdAt == request.time;
+        allow delete: if signedIn()
+          && publishedPost(postId)
+          && request.auth.uid == userId
+          && resource.data.uid == request.auth.uid;
+        allow update: if false;
+      }
+
+      match /comments/{commentId} {
+        allow read: if (publishedPost(postId) && resource.data.status == "approved") || isAdmin();
+        allow create: if signedIn()
+          && publishedPost(postId)
+          && request.resource.data.keys().hasOnly(["uid", "name", "text", "status", "createdAt"])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.name is string
+          && request.resource.data.name.size() <= 80
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 2
+          && request.resource.data.text.size() <= 800
+          && request.resource.data.status == "pending"
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if isAdmin();
+      }
+    }
+  }
+}
