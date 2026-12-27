@@ -58,5 +58,63 @@ service cloud.firestore {
         allow update, delete: if isAdmin();
       }
     }
+
+    // استطلاعات الرأي: يقرأ الجمهور الاستطلاعات النشطة، والإدارة وحدها تنشئها وتديرها.
+    match /polls/{pollId} {
+      allow read: if resource.data.status == "active" || isAdmin();
+      allow create, update, delete: if isAdmin();
+
+      // وثيقة واحدة لكل حساب مشارك تمنع تكرار التصويت من الحساب نفسه.
+      match /votes/{userId} {
+        allow read: if get(/databases/$(database)/documents/polls/$(pollId)).data.status == "active" || isAdmin();
+        allow create: if signedIn()
+          && request.auth.uid == userId
+          && get(/databases/$(database)/documents/polls/$(pollId)).data.status == "active"
+          && request.resource.data.keys().hasOnly(["uid", "optionIndex", "createdAt"])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.optionIndex is int
+          && request.resource.data.optionIndex >= 0
+          && request.resource.data.optionIndex < get(/databases/$(database)/documents/polls/$(pollId)).data.options.size()
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+
+    // المسابقات المنشورة متاحة للقراءة، والإدارة تتحكم في النشر والتعديل.
+    match /contests/{contestId} {
+      allow read: if resource.data.status == "published" || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // المشاركات تصل بحالة انتظار ولا يطّلع عليها إلا المدير.
+    match /contestSubmissions/{submissionId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(["contestId", "contestTitle", "uid", "name", "answer", "status", "createdAt"])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.contestId is string
+        && exists(/databases/$(database)/documents/contests/$(request.resource.data.contestId))
+        && get(/databases/$(database)/documents/contests/$(request.resource.data.contestId)).data.status == "published"
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.answer is string
+        && request.resource.data.answer.size() >= 2
+        && request.resource.data.answer.size() <= 3000
+        && request.resource.data.status == "pending"
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // مقترحات المجتمع تصل إلى الإدارة للمراجعة ولا تُعرض تلقائياً.
+    match /communityIdeas/{ideaId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(["uid", "text", "status", "createdAt"])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 5
+        && request.resource.data.text.size() <= 1200
+        && request.resource.data.status == "pending"
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if isAdmin();
+    }
   }
 }
