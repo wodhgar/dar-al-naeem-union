@@ -27,6 +27,22 @@
     const map={news:"أخبار الاتحاد",education:"التعليم",health:"الصحة",water:"المياه",sports:"الرياضة",competitions:"المسابقات",gallery:"معرض الصور والفيديو",ads:"الإعلانات",projects:"المشروعات",achievements:"الإنجازات"};
     return Boolean(map[filter]&&c===map[filter]);
   }
+  const categoryPages={"أخبار الاتحاد":"news.html","التعليم":"education.html","الصحة":"health.html","المياه":"water.html","الرياضة":"sports.html","المسابقات":"competitions.html","معرض الصور والفيديو":"gallery.html","الإعلانات":"ads.html","المشروعات":"projects.html","الإنجازات":"achievements.html"};
+  function addPostActions(card,item,category,preview){
+    const actions=make("div","post-card-actions",undefined,card);
+    if(preview){const more=make("a","post-more-link","عرض المزيد في القسم ←",actions);more.href=categoryPages[category]||"news.html";}
+    const share=make("button","post-share-btn","مشاركة",actions);share.type="button";
+    share.addEventListener("click",async()=>{
+      const url=new URL(categoryPages[category]||"news.html",window.location.href);
+      if(item._id)url.hash="post-"+item._id;
+      const data={title:item.title||"منشور اتحاد دار النعيم",text:item.summary||item.title||"منشور من اتحاد دار النعيم للتنمية",url:url.href};
+      try{if(navigator.share){await navigator.share(data);}else if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(url.href);share.textContent="تم نسخ الرابط";}else{window.prompt("انسخ رابط المنشور:",url.href);}}
+      catch(error){if(error&&error.name!=="AbortError")window.prompt("انسخ رابط المنشور:",url.href);}
+    });
+  }
+  const actionStyle=document.createElement("style");
+  actionStyle.textContent=".post-card-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}.post-more-link,.post-share-btn{font:700 13px Cairo,Tahoma,Arial;border-radius:8px;padding:7px 12px;text-decoration:none;cursor:pointer}.post-more-link{color:#0d5c28;background:#edf6ef;border:1px solid #cfe1d3}.post-share-btn{color:#fff;background:#0d5c28;border:1px solid #0d5c28}.post-share-btn:focus,.post-more-link:focus{outline:3px solid #d8ad55;outline-offset:2px}";
+  document.head.appendChild(actionStyle);
   function render(box,items,limit){
     box.replaceChildren();
     const isAdBanner=box.hasAttribute("data-ad-banner");
@@ -50,6 +66,7 @@
     }
     items.forEach(item=>{
       const card=make("article","published-post",undefined,box);
+      if(item._id)card.id="post-"+item._id;
       if(item.imageUrl){const img=make("img","published-post-image",undefined,card);img.src=item.imageUrl;img.alt=item.title||"صورة المنشور";img.loading="lazy";img.onerror=()=>img.remove();}
       const content=make("div","published-post-content",undefined,card);
       make("span","published-post-category",canonical(item.category)||"منشور من الاتحاد",content);
@@ -58,6 +75,7 @@
       if(excerpt)make("p","published-post-summary",excerpt.length>190?excerpt.slice(0,187)+"...":excerpt,content);
       if(!limit&&item.body)make("p","published-post-body",item.body,content);
       make("div","published-post-meta","تاريخ النشر: "+(item.date||"غير محدد")+" · الناشر: "+(item.publisher||"اتحاد دار النعيم"),content);
+      addPostActions(card,item,canonical(item.category),Boolean(limit));
     });
   }
   document.querySelectorAll("[data-post-filter], [data-post-category]").forEach(box=>{
@@ -66,7 +84,7 @@
     box.textContent="جارٍ تحميل المنشورات المعتمدة...";
     fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({structuredQuery:{from:[{collectionId:"posts"}],where:{fieldFilter:{field:{fieldPath:"status"},op:"EQUAL",value:{stringValue:"published"}}}}})}).then(r=>{if(!r.ok)throw new Error("تعذر تحميل المنشورات ("+r.status+"). تحقق من قواعد Firestore.");return r.json();})
     .then(data=>{
-      const posts=(data||[]).map(row=>row.document).filter(Boolean).map(d=>fields(d.fields)).filter(p=>exactCategory!==null ? canonical(p.category)===exactCategory : matches(p.category,filter));
+      const posts=(data||[]).map(row=>row.document).filter(Boolean).map(d=>({...fields(d.fields),_id:String(d.name||"").split("/").pop()})).filter(p=>exactCategory!==null ? canonical(p.category)===exactCategory : matches(p.category,filter));
       const limit=exactCategory!==null ? Math.max(1,Number(box.getAttribute("data-limit"))||3) : 0;
       render(box,posts,limit);
     }).catch(err=>{box.replaceChildren();make("div","posts-error",err.message||"تعذر تحميل المنشورات حالياً.",box);});
