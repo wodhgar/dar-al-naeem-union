@@ -8,19 +8,16 @@
       ["أعضاء الاتحاد","members.html"],["مجلس الشيوخ","senate.html"],["الهيكل التنظيمي","structure.html"],
       ["المكتب التنفيذي","executive.html"]
     ]},
+    { label: "القطاعات", links: [
+      ["التعليم","education.html"],["الصحة","health.html"],["المياه","water.html"],["الرياضة","sports.html"]
+    ]},
     { label: "المشروعات", href: "projects.html", single: true },
     { label: "المركز الإعلامي", links: [
-      ["الأخبار والإعلانات","news.html"],["الإنجازات","achievements.html"],
-      ["معرض الصور والفيديو","gallery.html"],["الإعلانات","ads.html"]
+      ["أخبار الاتحاد","news.html"],["الإنجازات","achievements.html"],
+      ["المسابقات","competitions.html"],["معرض الصور والفيديو","gallery.html"],["الإعلانات","ads.html"]
     ]},
     { label: "المساهمات", href: "donations.html", single: true },
-    { label: "المسابقات", href: "competitions.html", single: true },
     { label: "شخصيات دار النعيم", href: "figures.html", single: true },
-    { label: "الرياضة", links: [
-      ["الرئيسية الرياضية","sports.html"],["الأخبار الرياضية","sports-news.html"],
-      ["الفرق الرياضية","sports-teams.html"],["البطولات","sports-tournaments.html"],
-      ["المواهب","sports-talents.html"]
-    ]},
     { label: "الغرف والمنتديات", links: [
       ["الغرف","rooms.html"],["المنتديات","forums.html"],["آخر المواضيع","topics.html"]
     ]},
