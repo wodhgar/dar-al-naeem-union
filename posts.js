@@ -15,7 +15,12 @@
   }
   function fields(source){const out={};Object.keys(source||{}).forEach(k=>out[k]=scalar(source[k]));return out;}
   function norm(s){return String(s||"").trim().toLowerCase().replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه");}
-  function canonical(s){return window.DAR_NORMALIZE_POST_CATEGORY?window.DAR_NORMALIZE_POST_CATEGORY(s):String(s||"").trim();}
+  function canonical(s){
+    if(window.DAR_NORMALIZE_POST_CATEGORY)return window.DAR_NORMALIZE_POST_CATEGORY(s);
+    const value=String(s||"").trim();
+    const aliases={"إعلان":"الإعلانات","اعلان":"الإعلانات","إعلانات":"الإعلانات","اعلانات":"الإعلانات","الفرق الرياضية":"الرياضة","الأخبار الرياضية":"الرياضة","اخبار رياضية":"الرياضة","البطولات":"الرياضة","البطولات الرياضية":"الرياضة","المواهب":"الرياضة","المواهب الرياضية":"الرياضة","معرض الصور":"معرض الصور والفيديو"};
+    return aliases[value]||value;
+  }
   function make(tag,cls,value,parent){const el=document.createElement(tag);if(cls)el.className=cls;if(value!==undefined)el.textContent=value;parent.appendChild(el);return el;}
   function matches(category,filter){
     const c=canonical(category);
