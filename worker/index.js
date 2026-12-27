@@ -135,7 +135,7 @@ async function firestoreRequest(url, token, options = {}) {
 }
 async function getDocument(path, token, transaction) {
   const url = new URL(FIRESTORE_ROOT + "/" + path);
-  if (transaction) url.searchParams.set("transaction", base64Url(transaction));
+  if (transaction) url.searchParams.set("transaction", transaction);
   try { return await firestoreRequest(url.toString(), token); }
   catch (e) { if (e.status === 404) return null; throw e; }
 }
@@ -144,12 +144,12 @@ async function beginTransaction(token) {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ options: { readWrite: {} } })
   });
-  return decodeBase64Url(result.transaction);
+  return result.transaction;
 }
 async function commitTransaction(token, transaction, writes) {
   return firestoreRequest(FIRESTORE_ROOT + ":commit", token, {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ transaction: base64Url(transaction), writes })
+    body: JSON.stringify({ transaction, writes })
   });
 }
 async function readVoteCounts(pollId, poll, token) {
