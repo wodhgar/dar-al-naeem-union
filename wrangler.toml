@@ -1,0 +1,3 @@
+name = "dar-al-naeem-image-upload"
+main = "worker/index.js"
+compatibility_date = "2026-12-27"
