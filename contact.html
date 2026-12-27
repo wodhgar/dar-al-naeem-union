@@ -44,7 +44,7 @@
             <div class="contact-card">
                 <div>📞</div>
                 <h3>رقم الهاتف</h3>
-                <p>سيتم إضافة رقم التواصل لاحقاً</p>
+                <p><a href="https://wa.me/249915348312" target="_blank" rel="noopener">واتساب المكتب التنفيذي</a></p>
             </div>
 
             <div class="contact-card">
@@ -57,11 +57,11 @@
 
         <section class="contact-form">
             <h2>التواصل مع الاتحاد</h2>
-            <p class="contact-disabled-notice">الإرسال الإلكتروني غير مفعل حالياً. لن يتم إرسال البيانات من هذه الصفحة.</p>
+            <p class="contact-disabled-notice">يمكنك إرسال رسالتك مباشرة إلى واتساب المكتب التنفيذي. ستفتح المحادثة بعد تجهيز نص الرسالة.</p>
 
             <form id="contactForm" autocomplete="off">
 
-                <fieldset disabled style="border:0;padding:0;margin:0">
+                <fieldset style="border:0;padding:0;margin:0">
                 <label for="name">الاسم الكامل</label>
                 <input type="text" id="name"
                     placeholder="اكتب اسمك الكامل" required>
@@ -80,7 +80,7 @@
                     placeholder="اكتب رسالتك هنا..."
                     required></textarea>
 
-                <button type="button" disabled aria-disabled="true">الإرسال غير متاح حالياً</button>
+                <button type="submit">إرسال عبر واتساب المكتب التنفيذي</button>
 
             </fieldset>
             </form>
@@ -92,7 +92,30 @@
         <p>جميع الحقوق محفوظة © اتحاد دار النعيم للتنمية</p>
     </footer>
 
-    <script src="contact.js"></script>
+    <script>
+    (function () {
+      const form = document.getElementById('contactForm');
+      if (!form) return;
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        const name = document.getElementById('name').value.trim();
+        const senderPhone = document.getElementById('phone').value.trim();
+        const subject = document.getElementById('subject').value.trim();
+        const message = document.getElementById('message').value.trim();
+        if (!name || !subject || !message) {
+          alert('يرجى إدخال الاسم وموضوع الرسالة ونصها.');
+          return;
+        }
+        const text = '*رسالة جديدة عبر موقع اتحاد دار النعيم للتنمية*\\n'
+          + 'الاسم: ' + name + '\\n'
+          + 'هاتف المرسل: ' + (senderPhone || 'غير مرفق') + '\\n'
+          + 'الموضوع: ' + subject + '\\n'
+          + 'الرسالة: ' + message;
+        const url = 'https://wa.me/249915348312?text=' + encodeURIComponent(text);
+        window.open(url, '_blank', 'noopener');
+      });
+    })();
+    </script>
 
 </body>
 </html>
