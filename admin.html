@@ -58,13 +58,14 @@ button.secondary{background:#eaf5ee;color:var(--d);border:1px solid var(--line)}
 <div id="formStatus" class="status" role="status">املأ بيانات المنشور ثم احفظه.</div></form></div>
 <div class="card"><h2>المنشورات الحالية</h2><div class="grid"><div><label for="filterCategory">تصفية حسب القسم</label><select id="filterCategory"><option value="">كل الأقسام</option></select></div><div><label for="filterStatus">الحالة</label><select id="filterStatus"><option value="">الكل</option><option value="published">منشور</option><option value="draft">مسودة</option></select></div></div>
 <div class="actions"><button type="button" id="refreshBtn" class="secondary">تحديث القائمة</button><button type="button" id="migrateCategoriesBtn" class="secondary">توحيد التصنيفات القديمة</button></div><div id="postsList" aria-live="polite">جارٍ تحميل المنشورات...</div></div>
+<div class="card"><h2>مراجعة تعليقات الزوار</h2><p class="muted">التعليقات لا تظهر في الموقع إلا بعد اعتمادها من الإدارة.</p><div class="actions"><button type="button" id="refreshCommentsBtn" class="secondary">تحديث التعليقات</button></div><div id="commentsModerationList" aria-live="polite">جارٍ تحميل التعليقات...</div></div>
 </section>
 <div id="globalStatus" class="status hidden" role="status"></div>
 </main>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { getFirestore, collection, collectionGroup, getDocs, addDoc, updateDoc, deleteDoc, doc, getDoc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const firebaseConfig = {
  apiKey: "AIzaSyChjppk7sRQ6-43aMPM5OwQjoz5Fno8lCE",
@@ -102,6 +103,36 @@ function renderPosts(){
 const legacyCategoryMap=window.DAR_POST_CATEGORY_ALIASES;
 function editPost(p){$("postId").value=p.id;$("title").value=p.title||"";$("category").value=categories.includes(p.category)?p.category:(legacyCategoryMap[p.category]||"أخبار الاتحاد");$("imageUrl").value=p.imageUrl||"";if(p.imageUrl){$("imagePreview").src=p.imageUrl;$("imagePreview").style.display="block";}else{$("imagePreview").removeAttribute("src");$("imagePreview").style.display="none";}$("imageFile").value="";$("summary").value=p.summary||"";$("body").value=p.body||"";$("date").value=p.date||new Date().toISOString().slice(0,10);$("status").value=p.status||"draft";$("saveBtn").textContent="حفظ التعديلات";showStatus("formStatus","أنت تعدل منشوراً موجوداً. الحفظ سيحدّث المنشور نفسه دون إنشاء نسخة جديدة.");window.scrollTo({top:0,behavior:"smooth"});}
 async function loadPosts(){showStatus("formStatus","جارٍ تحميل المنشورات...");const snap=await getDocs(collection(db,"posts"));allPosts=snap.docs.map(d=>({id:d.id,...d.data()}));renderPosts();showStatus("formStatus","تم تحميل "+allPosts.length+" منشوراً.");}
+async function loadPendingComments(){
+ const host=$("commentsModerationList");host.textContent="جارٍ تحميل التعليقات المعلقة...";
+ try{
+  const snap=await getDocs(query(collectionGroup(db,"comments"),where("status","==","pending")));
+  host.replaceChildren();
+  if(snap.empty){host.textContent="لا توجد تعليقات بانتظار المراجعة.";return;}
+  const postTitles=new Map(allPosts.map(p=>[p.id,p.title||"منشور دون عنوان"]));
+  snap.docs.forEach(comment=>{
+   const data=comment.data(),postId=comment.ref.parent.parent?.id||"";
+   const card=document.createElement("article");card.className="post";
+   const title=document.createElement("h3");title.textContent=data.name||"تعليق من زائر";
+   const meta=document.createElement("div");meta.className="post-meta";meta.textContent="على منشور: "+(postTitles.get(postId)||postId);
+   const body=document.createElement("p");body.textContent=data.text||"";
+   const actions=document.createElement("div");actions.className="actions";
+   const approve=document.createElement("button");approve.type="button";approve.textContent="اعتماد وإظهار";
+   const reject=document.createElement("button");reject.type="button";reject.className="danger";reject.textContent="رفض التعليق";
+   approve.addEventListener("click",()=>moderateComment(comment.ref,"approved",approve,reject));
+   reject.addEventListener("click",()=>moderateComment(comment.ref,"rejected",approve,reject));
+   actions.append(approve,reject);card.append(title,meta,body,actions);host.appendChild(card);
+  });
+ }catch(error){host.textContent="تعذر تحميل التعليقات: "+error.message;}
+}
+async function moderateComment(ref,status,approve,reject){
+ approve.disabled=true;reject.disabled=true;
+ try{
+  await updateDoc(ref,{status,reviewedAt:serverTimestamp(),reviewedBy:currentUser.uid});
+  await loadPendingComments();
+ }catch(error){showStatus("globalStatus","تعذر تحديث حالة التعليق: "+error.message,true);approve.disabled=false;reject.disabled=false;}
+}
+
 async function removePost(p){if(!confirm('هل تريد حذف المنشور "'+(p.title||"دون عنوان")+'" نهائياً؟'))return;try{await deleteDoc(doc(db,"posts",p.id));await loadPosts();showStatus("formStatus","تم حذف المنشور.");}catch(e){showStatus("formStatus","تعذر الحذف: "+e.message,true);}}
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();showStatus("loginStatus","جارٍ التحقق من بيانات الدخول...");try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);}catch(err){showStatus("loginStatus","تعذر تسجيل الدخول: "+err.message,true);}});
 $("logoutBtn").addEventListener("click",()=>signOut(auth));
@@ -109,7 +140,7 @@ onAuthStateChanged(auth,async user=>{
  currentUser=user||null;
  if(!user){setSession(null);return;}
  try{const adminSnap=await getDoc(doc(db,"admins",user.uid));if(!adminSnap.exists()||adminSnap.data().role!=="admin"){await signOut(auth);setSession(null);showStatus("loginStatus","هذا الحساب غير مسجل كمدير مخوّل.",true);return;}
- setSession(user);resetForm();await loadPosts();
+ setSession(user);resetForm();await loadPosts();await loadPendingComments();
  }catch(err){setSession(null);showStatus("loginStatus","تعذر التحقق من صلاحيات المدير: "+err.message,true);}
 });
 $("imageFile").addEventListener("change",()=>{const file=$("imageFile").files[0];if(!file)return;if(!file.type.startsWith("image/")){showStatus("formStatus","الملف المختار ليس صورة. اختر صورة من الاستديو.",true);$("imageFile").value="";return;}if(file.size>5*1024*1024){showStatus("formStatus","حجم الصورة أكبر من 5 ميجابايت. اختر صورة أصغر.",true);$("imageFile").value="";return;}$("imagePreview").src=URL.createObjectURL(file);$("imagePreview").style.display="block";showStatus("formStatus","تم اختيار الصورة. ستُرفع عند حفظ المنشور.");});
@@ -123,6 +154,7 @@ $("postForm").addEventListener("submit",async e=>{
 });
 $("resetBtn").addEventListener("click",resetForm);
 $("refreshBtn").addEventListener("click",()=>loadPosts().catch(e=>showStatus("formStatus","تعذر تحديث القائمة: "+e.message,true)));
+$("refreshCommentsBtn").addEventListener("click",()=>loadPendingComments());
 $("migrateCategoriesBtn").addEventListener("click",async()=>{
  const changes=allPosts.filter(p=>legacyCategoryMap[p.category]&&legacyCategoryMap[p.category]!==p.category);
  if(!changes.length){showStatus("formStatus","لا توجد تصنيفات قديمة تحتاج إلى توحيد.");return;}
