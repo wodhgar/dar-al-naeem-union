@@ -106,15 +106,24 @@ async function loadPosts(){showStatus("formStatus","جارٍ تحميل المن
 async function loadPendingComments(){
  const host=$("commentsModerationList");host.textContent="جارٍ تحميل التعليقات المعلقة...";
  try{
-  const snap=await getDocs(query(collectionGroup(db,"comments"),where("status","==","pending")));
+  // Read each post's comments under its own path. This matches the existing
+  // nested Firestore rules and avoids a collection-group authorization query.
+  const batches=await Promise.all(allPosts.map(async post=>{
+   const snap=await getDocs(query(
+    collection(db,"posts",post.id,"comments"),
+    where("status","==","pending")
+   ));
+   return snap.docs.map(comment=>({comment,post}));
+  }));
+  const pending=batches.flat();
   host.replaceChildren();
-  if(snap.empty){host.textContent="لا توجد تعليقات بانتظار المراجعة.";return;}
-  const postTitles=new Map(allPosts.map(p=>[p.id,p.title||"منشور دون عنوان"]));
-  snap.docs.forEach(comment=>{
-   const data=comment.data(),postId=comment.ref.parent.parent?.id||"";
+  if(!pending.length){host.textContent="لا توجد تعليقات بانتظار المراجعة.";return;}
+  pending.sort((a,b)=>(a.comment.data().createdAt?.seconds||0)-(b.comment.data().createdAt?.seconds||0));
+  pending.forEach(({comment,post})=>{
+   const data=comment.data();
    const card=document.createElement("article");card.className="post";
    const title=document.createElement("h3");title.textContent=data.name||"تعليق من زائر";
-   const meta=document.createElement("div");meta.className="post-meta";meta.textContent="على منشور: "+(postTitles.get(postId)||postId);
+   const meta=document.createElement("div");meta.className="post-meta";meta.textContent="على منشور: "+(post.title||"منشور دون عنوان");
    const body=document.createElement("p");body.textContent=data.text||"";
    const actions=document.createElement("div");actions.className="actions";
    const approve=document.createElement("button");approve.type="button";approve.textContent="اعتماد وإظهار";
@@ -123,7 +132,10 @@ async function loadPendingComments(){
    reject.addEventListener("click",()=>moderateComment(comment.ref,"rejected",approve,reject));
    actions.append(approve,reject);card.append(title,meta,body,actions);host.appendChild(card);
   });
- }catch(error){host.textContent="تعذر تحميل التعليقات: "+error.message;}
+ }catch(error){
+  host.textContent="تعذر تحميل التعليقات: "+(error.code||error.message||"خطأ غير معروف");
+  console.error("Pending comments load failed:",error);
+ }
 }
 async function moderateComment(ref,status,approve,reject){
  approve.disabled=true;reject.disabled=true;
