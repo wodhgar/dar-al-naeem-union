@@ -83,7 +83,7 @@ async function loadEngagement(postId, panel, likeButton, commentCount, commentsH
         commentsHost.appendChild(item);
       });
   } catch (error) {
-    setMessage(panel.querySelector(".engagement-status"), "التفاعل غير متاح حالياً. قد تحتاج الصفحة إلى تفعيل تسجيل الدخول وقواعد التفاعل.", true);
+    setMessage(panel.querySelector(".engagement-status"), "تعذر تحميل التعليقات أو التفاعلات. رمز الخطأ: " + (error?.code || "unknown"), true);
   }
 }
 function attach(card) {
@@ -149,7 +149,7 @@ function attach(card) {
       text.value = "";
       setMessage(status, "وصل تعليقك وأُرسل للمراجعة. سيظهر بعد اعتماد الإدارة.");
     } catch (error) {
-      setMessage(status, "تعذر إرسال التعليق. قد تحتاج قواعد Firestore إلى التحديث.", true);
+      setMessage(status, "تعذر إرسال التعليق. رمز الخطأ: " + (error?.code || "unknown"), true);
     } finally { submit.disabled = false; }
   });
   loadEngagement(postId, panel, like, commentCount, comments);
