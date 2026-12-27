@@ -59,6 +59,17 @@ button.secondary{background:#eaf5ee;color:var(--d);border:1px solid var(--line)}
 <div class="card"><h2>المنشورات الحالية</h2><div class="grid"><div><label for="filterCategory">تصفية حسب القسم</label><select id="filterCategory"><option value="">كل الأقسام</option></select></div><div><label for="filterStatus">الحالة</label><select id="filterStatus"><option value="">الكل</option><option value="published">منشور</option><option value="draft">مسودة</option></select></div></div>
 <div class="actions"><button type="button" id="refreshBtn" class="secondary">تحديث القائمة</button><button type="button" id="migrateCategoriesBtn" class="secondary">توحيد التصنيفات القديمة</button></div><div id="postsList" aria-live="polite">جارٍ تحميل المنشورات...</div></div>
 <div class="card"><h2>مراجعة تعليقات الزوار</h2><p class="muted">التعليقات لا تظهر في الموقع إلا بعد اعتمادها من الإدارة.</p><div class="actions"><button type="button" id="refreshCommentsBtn" class="secondary">تحديث التعليقات</button></div><div id="commentsModerationList" aria-live="polite">جارٍ تحميل التعليقات...</div></div>
+<div class="card"><h2>إدارة التفاعل والمسابقات</h2><p class="muted">أنشئ استطلاعات الرأي والمسابقات، وراجع مشاركات الأعضاء وأفكار المجتمع قبل اعتمادها.</p>
+<div class="grid">
+<form id="pollAdminForm"><h3>إنشاء استطلاع رأي</h3><label for="pollQuestion">سؤال الاستطلاع *</label><input id="pollQuestion" maxlength="240" required><label for="pollDescription">وصف مختصر</label><textarea id="pollDescription" rows="2"></textarea><label for="pollOptions">خيارات التصويت * (كل خيار في سطر مستقل)</label><textarea id="pollOptions" rows="5" required placeholder="الخيار الأول&#10;الخيار الثاني&#10;الخيار الثالث"></textarea><label for="pollEnd">تاريخ نهاية التصويت</label><input id="pollEnd" type="date"><label><input id="pollShowResults" type="checkbox" checked style="width:auto"> إظهار النتائج للجميع</label><div class="actions"><button type="submit">نشر الاستطلاع</button></div><div id="pollAdminStatus" class="status"></div></form>
+<form id="contestAdminForm"><h3>إنشاء مسابقة</h3><label for="contestTitle">عنوان المسابقة *</label><input id="contestTitle" maxlength="180" required><label for="contestCategory">نوع المسابقة</label><select id="contestCategory"><option>ثقافية</option><option>تعليمية</option><option>رياضية</option><option>مواهب وإبداع</option><option>مبادرات مجتمعية</option><option>تحديات الشباب</option></select><label for="contestDescription">الشروط والتفاصيل *</label><textarea id="contestDescription" rows="4" required></textarea><label for="contestImage">رابط صورة (اختياري)</label><input id="contestImage" type="url" placeholder="https://..."><label for="contestEnd">آخر موعد للمشاركة</label><input id="contestEnd" type="date"><div class="actions"><button type="submit">نشر المسابقة</button></div><div id="contestAdminStatus" class="status"></div></form>
+</div>
+<div class="actions"><button type="button" class="secondary" id="refreshEngagementAdmin">تحديث بيانات التفاعل</button></div>
+<h3>الاستطلاعات المنشورة</h3><div id="adminPollList">جارٍ التحميل...</div>
+<h3>المسابقات المنشورة</h3><div id="adminContestList">جارٍ التحميل...</div>
+<h3>مشاركات المسابقات بانتظار المراجعة</h3><div id="adminSubmissionList">جارٍ التحميل...</div>
+<h3>أفكار المجتمع بانتظار المراجعة</h3><div id="adminIdeaList">جارٍ التحميل...</div>
+</div>
 </section>
 <div id="globalStatus" class="status hidden" role="status"></div>
 </main>
@@ -180,4 +191,4 @@ $("migrateCategoriesBtn").addEventListener("click",async()=>{
 });
 $("filterCategory").addEventListener("change",renderPosts);$("filterStatus").addEventListener("change",renderPosts);
 resetForm();
-</script></body></html>
+</script><script type="module" src="admin-competitions.js?v=20261227-1"></script></body></html>
