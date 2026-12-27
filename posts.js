@@ -15,20 +15,12 @@
   }
   function fields(source){const out={};Object.keys(source||{}).forEach(k=>out[k]=scalar(source[k]));return out;}
   function norm(s){return String(s||"").trim().toLowerCase().replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه");}
+  function canonical(s){return window.DAR_NORMALIZE_POST_CATEGORY?window.DAR_NORMALIZE_POST_CATEGORY(s):String(s||"").trim();}
   function make(tag,cls,value,parent){const el=document.createElement(tag);if(cls)el.className=cls;if(value!==undefined)el.textContent=value;parent.appendChild(el);return el;}
   function matches(category,filter){
-    const c=norm(category);
-    const rules={
-      news:/اخبار الاتحاد|الاعلانات|اعلانات/,
-      projects:/مشروع|مشروعات|مشاريع|تنميه/,
-      achievements:/انجاز|مبادره|خدمات|مرافق|تكافل/,
-      sports:/رياضه|رياضي|فريق|فرق|بطوله|بطولات|موهبه|مواهب|لاعب/,
-      "sports-news":/ال?اخبار.*رياض|رياض.*اخبار|نتائج.*مباريات|مباريات/,
-      "sports-teams":/فريق|فرق|نادي|انديه|اندية/,
-      "sports-tournaments":/بطوله|بطولات|دوره.*رياض|دورات.*رياض/,
-      "sports-talents":/موهبه|مواهب|لاعبين|لاعبات|رياضيين/
-    };
-    return Boolean(rules[filter] && rules[filter].test(c));
+    const c=canonical(category);
+    const map={news:"أخبار الاتحاد",education:"التعليم",health:"الصحة",water:"المياه",sports:"الرياضة",competitions:"المسابقات",gallery:"معرض الصور والفيديو",ads:"الإعلانات",projects:"المشروعات",achievements:"الإنجازات"};
+    return Boolean(map[filter]&&c===map[filter]);
   }
   function render(box,items,limit){
     box.replaceChildren();
@@ -39,7 +31,7 @@
       const card=make("article","published-post",undefined,box);
       if(p.imageUrl){const img=make("img","published-post-image",undefined,card);img.src=p.imageUrl;img.alt=p.title||"صورة المنشور";img.loading="lazy";img.onerror=()=>img.remove();}
       const content=make("div","published-post-content",undefined,card);
-      make("span","published-post-category",p.category||"منشور من الاتحاد",content);
+      make("span","published-post-category",canonical(p.category)||"منشور من الاتحاد",content);
       make("h3","",p.title||"منشور من الاتحاد",content);
       const excerpt=p.summary||p.body||"";
       if(excerpt)make("p","published-post-summary",excerpt.length>190?excerpt.slice(0,187)+"...":excerpt,content);
@@ -53,7 +45,7 @@
     box.textContent="جارٍ تحميل المنشورات المعتمدة...";
     fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({structuredQuery:{from:[{collectionId:"posts"}],where:{fieldFilter:{field:{fieldPath:"status"},op:"EQUAL",value:{stringValue:"published"}}}}})}).then(r=>{if(!r.ok)throw new Error("تعذر تحميل المنشورات ("+r.status+"). تحقق من قواعد Firestore.");return r.json();})
     .then(data=>{
-      const posts=(data||[]).map(row=>row.document).filter(Boolean).map(d=>fields(d.fields)).filter(p=>exactCategory!==null ? String(p.category||"").trim()===exactCategory : matches(p.category,filter));
+      const posts=(data||[]).map(row=>row.document).filter(Boolean).map(d=>fields(d.fields)).filter(p=>exactCategory!==null ? canonical(p.category)===exactCategory : matches(p.category,filter));
       const limit=exactCategory!==null ? Math.max(1,Number(box.getAttribute("data-limit"))||3) : 0;
       render(box,posts,limit);
     }).catch(err=>{box.replaceChildren();make("div","posts-error",err.message||"تعذر تحميل المنشورات حالياً.",box);});
