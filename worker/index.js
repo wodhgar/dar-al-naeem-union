@@ -153,9 +153,24 @@ async function commitTransaction(token, transaction, writes) {
     body: JSON.stringify({ transaction, writes })
   });
 }
+function pollTimeState(poll) {
+  const now = Date.now();
+  const start = poll.startAt ? Date.parse(poll.startAt) : 0;
+  const end = poll.endAt ? Date.parse(poll.endAt) : Infinity;
+  if (poll.startAt && !Number.isFinite(start)) return "invalid";
+  if (poll.endAt && !Number.isFinite(end)) return "invalid";
+  if (start > now) return "not-started";
+  if (end < now) return "ended";
+  return "open";
+}
+function validPollOptions(options) {
+  return Array.isArray(options) && options.length >= 2 && options.length <= 8 &&
+    options.every(option => typeof option === "string" && option.trim().length > 0 && option.length <= 200);
+}
 async function readVoteCounts(pollId, poll, token) {
   const stored = Array.isArray(poll.voteCounts) ? poll.voteCounts : null;
-  if (stored && stored.length === (poll.options || []).length) return stored.map(n => Number(n) || 0);
+  if (stored && stored.length === (poll.options || []).length &&
+      stored.every(n => Number.isSafeInteger(Number(n)) && Number(n) >= 0)) return stored.map(Number);
   const counts = (poll.options || []).map(() => 0);
   let pageToken = "";
   do {
@@ -177,6 +192,8 @@ async function pollResults(pollId, uid, token) {
   if (!pollDoc) return { error: "Poll not found", status: 404 };
   const poll = decodeDocument(pollDoc);
   if (poll.status !== "active") return { error: "Poll is not active", status: 409 };
+  if (pollTimeState(poll) !== "open") return { error: "Poll is not currently open", status: 409 };
+  if (!validPollOptions(poll.options)) return { error: "Poll options are invalid", status: 409 };
   const voteDoc = await getDocument("polls/" + encodeURIComponent(pollId) + "/votes/" + encodeURIComponent(uid), token);
   const own = voteDoc ? decodeDocument(voteDoc) : null;
   if (poll.showResults === false && !own) return { success: true, hasVoted: false, resultsHidden: true };
@@ -203,10 +220,13 @@ async function handlePollApi(request, env, path, claims) {
     const voteDoc = await getDocument(votePath, token, transaction);
     if (!pollDoc) return json({ success: false, error: "الاستطلاع غير موجود." }, 404);
     const poll = decodeDocument(pollDoc);
-    if (poll.status !== "active") return json({ success: false, error: "انتهى الاستطلاع أو تم إيقافه." }, 409);
+    if (poll.status !== "active") return json({ success: false, error: "الاستطلاع غير نشط أو تم إيقافه." }, 409);
+    const timing = pollTimeState(poll);
+    if (timing === "not-started") return json({ success: false, error: "لم يبدأ التصويت بعد." }, 409);
+    if (timing !== "open") return json({ success: false, error: "انتهى وقت التصويت أو بيانات الموعد غير صحيحة." }, 409);
     const options = Array.isArray(poll.options) ? poll.options : [];
+    if (!validPollOptions(options)) return json({ success: false, error: "خيارات الاستطلاع غير صحيحة." }, 409);
     if (optionIndex >= options.length) return json({ success: false, error: "الخيار المحدد غير موجود." }, 400);
-    if (poll.endAt && Date.parse(poll.endAt) < Date.now()) return json({ success: false, error: "انتهى وقت التصويت." }, 409);
     if (voteDoc) return json({ success: false, error: "سبق لهذا الحساب التصويت في هذا الاستطلاع." }, 409);
     const counts = await readVoteCounts(pollId, poll, token);
     counts[optionIndex] = (Number(counts[optionIndex]) || 0) + 1;
