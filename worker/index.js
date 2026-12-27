@@ -88,7 +88,8 @@ async function verifyFirebaseToken(token) {
   const now = Math.floor(Date.now() / 1000);
   if (claims.aud !== PROJECT_ID || claims.iss !== "https://securetoken.google.com/" + PROJECT_ID ||
       typeof claims.sub !== "string" || !claims.sub || claims.sub.length > 128 ||
-      claims.exp <= now || claims.iat > now + 60 || claims.auth_time > now + 60) throw new Error("Invalid token claims");
+      !Number.isFinite(claims.exp) || !Number.isFinite(claims.iat) || !Number.isFinite(claims.auth_time) ||
+      claims.exp <= now || claims.iat > now + 60 || claims.auth_time > now + 60 || claims.auth_time > claims.iat) throw new Error("Invalid token claims");
   return claims;
 }
 async function isAdmin(uid, token) {
@@ -231,9 +232,8 @@ async function handlePollApi(request, env, path, claims) {
   }
   return json({ success: false, error: "تعذر إتمام التصويت الآن. حاول مرة أخرى." }, 409);
 }
-async function handleImageUpload(request, env, token) {
+async function handleImageUpload(request, env, token, claims) {
   if (!env.IMGBB_API_KEY) return json({ success: false, error: "Image service is not configured" }, 500);
-  const claims = await verifyFirebaseToken(token);
   if (!(await isAdmin(claims.sub, token))) return json({ success: false, error: "Admin access denied" }, 403);
   const form = await request.formData();
   const file = form.get("image") || form.get("file");
@@ -266,11 +266,15 @@ export default {
     const path = new URL(request.url).pathname;
     const contentType = request.headers.get("Content-Type") || "";
     try {
-      if (contentType.toLowerCase().startsWith("multipart/form-data")) return await handleImageUpload(request, env, token);
+      const claims = await verifyFirebaseToken(token).catch(error => {
+        const unavailable = error instanceof TypeError || error.message === "Could not retrieve signing keys";
+        throw Object.assign(new Error(error.message || "Token verification failed"), { authStatus: unavailable ? 503 : 401 });
+      });
+      if (contentType.toLowerCase().startsWith("multipart/form-data")) return await handleImageUpload(request, env, token, claims);
       if (!contentType.toLowerCase().includes("application/json") || !VOTE_API_PATHS.has(path)) return json({ success: false, error: "Unsupported request" }, 415);
-      const claims = await verifyFirebaseToken(token);
       return await handlePollApi(request, env, path, claims);
     } catch (error) {
+      if (error.authStatus) return json({ success: false, error: error.authStatus === 401 ? "رمز الدخول غير صالح أو منتهي الصلاحية." : "تعذر التحقق من الهوية مؤقتاً. حاول لاحقاً." }, error.authStatus);
       return json({ success: false, error: "تعذر تنفيذ الطلب. تحقق من إعدادات العامل وصلاحيات قاعدة البيانات." }, 500);
     }
   }
