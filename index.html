@@ -1087,13 +1087,8 @@ document.querySelectorAll(".home-menu").forEach(function(menu){
   </div>
 </div>
 
-<!-- مساحة إعلانية هادئة أسفل شريط الأخبار -->
-<section class="container home-ad-area" aria-label="المساحة الإعلانية">
-  <div class="home-ad-inner">
-    <span class="home-ad-label">مساحة إعلانية</span>
-    <a href="ads.html">الإعلانات والفرص المجتمعية</a>
-  </div>
-</section>
+<!-- الإعلانات المنشورة تظهر في قسم الإعلانات أسفل الصفحة دون إنشاء إدخال منفصل -->
+
 
 <!-- الواجهة الرئيسية -->
 <section class="hero">
@@ -1112,18 +1107,17 @@ document.querySelectorAll(".home-menu").forEach(function(menu){
 </section>
 
 <main class="container">
-    <!-- أقسام المنشورات المنشورة من لوحة الإدارة -->
+    <!-- أقسام الصفحة الرئيسية بالترتيب المعتمد -->
     <section class="home-published-sections" aria-label="أحدث منشورات أقسام الموقع">
-      <div class="home-sections-heading"><span>من أخبار وأنشطة الاتحاد</span><h2>آخر المنشورات حسب أقسام الموقع</h2><p>تُعرض هنا تلقائياً أحدث المنشورات المعتمدة من لوحة الإدارة.</p></div>
-      <section class="home-category-section" aria-label="أخبار الاتحاد"><div class="home-category-heading"><h2><span aria-hidden="true">📰</span> أخبار الاتحاد</h2><a href="news.html">عرض القسم كاملاً ←</a></div><div class="home-category-posts" data-post-category="أخبار الاتحاد" data-limit="3" aria-live="polite">جارٍ تحميل منشورات أخبار الاتحاد...</div></section>
-      <section class="home-category-section" aria-label="الإعلانات"><div class="home-category-heading"><h2><span aria-hidden="true">📢</span> الإعلانات</h2><a href="ads.html">عرض القسم كاملاً ←</a></div><div class="home-category-posts" data-post-category="الإعلانات" data-limit="3" aria-live="polite">جارٍ تحميل منشورات الإعلانات...</div></section>
-      <section class="home-category-section" aria-label="المشروعات"><div class="home-category-heading"><h2><span aria-hidden="true">🏗️</span> المشروعات</h2><a href="projects.html">عرض القسم كاملاً ←</a></div><div class="home-category-posts" data-post-category="المشروعات" data-limit="3" aria-live="polite">جارٍ تحميل منشورات المشروعات...</div></section>
-      <section class="home-category-section" aria-label="الإنجازات"><div class="home-category-heading"><h2><span aria-hidden="true">🏆</span> الإنجازات</h2><a href="achievements.html">عرض القسم كاملاً ←</a></div><div class="home-category-posts" data-post-category="الإنجازات" data-limit="3" aria-live="polite">جارٍ تحميل منشورات الإنجازات...</div></section>
-      <section class="home-category-section" aria-label="معرض الصور والفيديو"><div class="home-category-heading"><h2><span aria-hidden="true">🖼️</span> معرض الصور والفيديو</h2><a href="gallery.html">عرض القسم كاملاً ←</a></div><div class="home-category-posts" data-post-category="معرض الصور والفيديو" data-limit="3" aria-live="polite">جارٍ تحميل منشورات معرض الصور والفيديو...</div></section>
-      <section class="home-category-section" aria-label="المسابقات"><div class="home-category-heading"><h2><span aria-hidden="true">🎯</span> المسابقات</h2><a href="competitions.html">عرض القسم كاملاً ←</a></div><div class="home-category-posts" data-post-category="المسابقات" data-limit="3" aria-live="polite">جارٍ تحميل منشورات المسابقات...</div></section>
-      <section class="home-category-section" aria-label="الفرق الرياضية"><div class="home-category-heading"><h2><span aria-hidden="true">⚽</span> الفرق الرياضية</h2><a href="sports-teams.html">عرض القسم كاملاً ←</a></div><div class="home-category-posts" data-post-category="الفرق الرياضية" data-limit="3" aria-live="polite">جارٍ تحميل منشورات الفرق الرياضية...</div></section>
-      <section class="home-category-section" aria-label="البطولات"><div class="home-category-heading"><h2><span aria-hidden="true">🏅</span> البطولات</h2><a href="sports-tournaments.html">عرض القسم كاملاً ←</a></div><div class="home-category-posts" data-post-category="البطولات" data-limit="3" aria-live="polite">جارٍ تحميل منشورات البطولات...</div></section>
-      <section class="home-category-section" aria-label="المواهب"><div class="home-category-heading"><h2><span aria-hidden="true">🌟</span> المواهب</h2><a href="sports-talents.html">عرض القسم كاملاً ←</a></div><div class="home-category-posts" data-post-category="المواهب" data-limit="3" aria-live="polite">جارٍ تحميل منشورات المواهب...</div></section>
+      <div class="home-sections-heading"><span>من أخبار وأنشطة الاتحاد</span><h2>آخر المنشورات</h2><p>تُعرض المنشورات المعتمدة تلقائياً من لوحة الإدارة، مع الاحتفاظ بكل محتوى الأقسام.</p></div>
+      <section class="home-category-section" aria-label="أخبار الاتحاد"><div class="home-category-heading"><h2><span aria-hidden="true">📰</span> أخبار الاتحاد</h2><a href="news.html">عرض المزيد ←</a></div><div class="home-category-posts" data-post-category="أخبار الاتحاد" data-limit="3" aria-live="polite">جارٍ تحميل المنشورات...</div></section>
+      <section class="home-category-section" aria-label="التعليم"><div class="home-category-heading"><h2><span aria-hidden="true">📚</span> التعليم</h2><a href="education.html">عرض المزيد ←</a></div><div class="home-category-posts" data-post-category="التعليم" data-limit="3" aria-live="polite">جارٍ تحميل المنشورات...</div></section>
+      <section class="home-category-section" aria-label="الصحة"><div class="home-category-heading"><h2><span aria-hidden="true">🏥</span> الصحة</h2><a href="health.html">عرض المزيد ←</a></div><div class="home-category-posts" data-post-category="الصحة" data-limit="3" aria-live="polite">جارٍ تحميل المنشورات...</div></section>
+      <section class="home-category-section" aria-label="المياه"><div class="home-category-heading"><h2><span aria-hidden="true">💧</span> المياه</h2><a href="water.html">عرض المزيد ←</a></div><div class="home-category-posts" data-post-category="المياه" data-limit="3" aria-live="polite">جارٍ تحميل المنشورات...</div></section>
+      <section class="home-category-section" aria-label="الرياضة"><div class="home-category-heading"><h2><span aria-hidden="true">⚽</span> الرياضة</h2><a href="sports.html">عرض المزيد ←</a></div><div class="home-category-posts" data-post-category="الرياضة" data-limit="3" aria-live="polite">جارٍ تحميل المنشورات...</div></section>
+      <section class="home-category-section" aria-label="المسابقات"><div class="home-category-heading"><h2><span aria-hidden="true">🏅</span> المسابقات</h2><a href="competitions.html">عرض المزيد ←</a></div><div class="home-category-posts" data-post-category="المسابقات" data-limit="3" aria-live="polite">جارٍ تحميل المنشورات...</div></section>
+      <section class="home-category-section" aria-label="معرض الصور والفيديو"><div class="home-category-heading"><h2><span aria-hidden="true">🖼️</span> معرض الصور</h2><a href="gallery.html">عرض المزيد ←</a></div><div class="home-category-posts" data-post-category="معرض الصور والفيديو" data-limit="3" aria-live="polite">جارٍ تحميل الوسائط...</div></section>
+      <section class="home-category-section home-ad-category" aria-label="الإعلانات"><div class="home-category-heading"><h2><span aria-hidden="true">📢</span> الإعلانات</h2><a href="ads.html">عرض جميع الإعلانات ←</a></div><div class="home-category-posts" data-post-category="الإعلانات" data-limit="3" aria-live="polite">جارٍ تحميل الإعلانات المنشورة...</div></section>
     </section>
 
 
