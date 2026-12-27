@@ -77,7 +77,6 @@ async function loadEngagement(postId, panel, likeButton, commentCount, commentsH
       .forEach(snapshot => {
         const data = snapshot.data();
         const item = node("article", "engagement-comment");
-        node("strong", "", data.name || "مشارك من أبناء دار النعيم").appendTo?.(item);
         const author = node("strong", "", data.name || "مشارك من أبناء دار النعيم");
         const body = node("p", "", data.text || "");
         item.append(author, body);
