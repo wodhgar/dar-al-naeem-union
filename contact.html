@@ -106,10 +106,10 @@
           alert('يرجى إدخال الاسم وموضوع الرسالة ونصها.');
           return;
         }
-        const text = '*رسالة جديدة عبر موقع اتحاد دار النعيم للتنمية*\\n'
-          + 'الاسم: ' + name + '\\n'
-          + 'هاتف المرسل: ' + (senderPhone || 'غير مرفق') + '\\n'
-          + 'الموضوع: ' + subject + '\\n'
+        const text = '*رسالة جديدة عبر موقع اتحاد دار النعيم للتنمية*\n'
+          + 'الاسم: ' + name + '\n'
+          + 'هاتف المرسل: ' + (senderPhone || 'غير مرفق') + '\n'
+          + 'الموضوع: ' + subject + '\n'
           + 'الرسالة: ' + message;
         const url = 'https://wa.me/249915348312?text=' + encodeURIComponent(text);
         window.open(url, '_blank', 'noopener');
