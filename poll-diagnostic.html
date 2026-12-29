@@ -36,7 +36,7 @@
 import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 const firebaseConfig={apiKey:"AIzaSyChjppk7sRQ6-43aMPM5OwQjoz5Fno8lCE",authDomain:"dar-al-naeem-union.firebaseapp.com",projectId:"dar-al-naeem-union",storageBucket:"dar-al-naeem-union.firebasestorage.app",messagingSenderId:"65313770148",appId:"1:65313770148:web:88ea9c89d91b2dada07431"};
-const WORKER_API="https://secure-poll-voting-dar-al-naeem-image-upload.wodhgar0.workers.dev";
+const WORKER_API="https://edb305b0-dar-al-naeem-image-upload.wodhgar0.workers.dev";
 const $=id=>document.getElementById(id);
 function status(id,message,good){const el=$(id);el.textContent=message;el.className="status "+(good===true?"ok":good===false?"bad":"")}
 function dateText(v){if(!v)return "غير محدد";const d=new Date(v);return Number.isNaN(d.getTime())?"غير محدد":d.toLocaleString("ar-EG")}
