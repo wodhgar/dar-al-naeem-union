@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d5c28">
+<title>تشخيص استطلاعات الرأي | اتحاد دار النعيم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{font-family:Cairo,Tahoma,sans-serif;color:#203126;background:#f3f8f4;--g:#0d5c28;--gold:#d8ad55}
+*{box-sizing:border-box}body{margin:0;line-height:1.8}header{background:#09421c;color:white;padding:22px 15px;text-align:center;border-bottom:4px solid var(--gold)}h1{font-size:clamp(20px,4vw,29px);margin:0}header p{margin:4px 0 0}main{width:min(900px,94%);margin:24px auto}.panel{background:white;border:1px solid #d5e4da;border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 4px 16px #0d5c280b}.notice{background:#fff9e9;border-right:4px solid var(--gold)}.status{padding:10px 12px;border-radius:8px;background:#f1f5f2;margin:8px 0;overflow-wrap:anywhere}.ok{color:#12612c;background:#edf8ef}.bad{color:#a12620;background:#fff0ef}.muted{color:#627267;font-size:13px}.poll{border-top:1px solid #e2ebe4;padding:12px 0}.poll h3{margin:0;color:#09421c}.result{display:flex;justify-content:space-between;gap:10px}.bar{height:8px;border-radius:10px;background:#edf2ee;overflow:hidden;margin:5px 0 10px}.bar i{display:block;height:100%;background:#16803a}footer{text-align:center;color:#66766b;padding:20px;font-size:12px}a{color:var(--g)}
+</style>
+</head>
+<body>
+<header><h1>تشخيص استطلاعات الرأي</h1><p>اتحاد دار النعيم للتنمية</p></header>
+<main>
+<section class="panel notice">
+<strong>صفحة فحص مستقلة — للقراءة فقط</strong>
+<div class="muted">هذه الصفحة لا تسجل تصويتاً ولا تنشئ أو تعدّل أو تحذف أي وثيقة في Firestore. تقوم فقط بتسجيل دخول مجهول إلى Firebase ثم تطلب قائمة الاستطلاعات ونتائجها من عنوان Worker التجريبي.</div>
+</section>
+<section class="panel">
+<h2>نتيجة الفحص</h2>
+<div id="auth" class="status">1. جارٍ تهيئة المصادقة...</div>
+<div id="list" class="status">2. جارٍ الاتصال بخدمة الاستطلاعات...</div>
+<div id="details" class="muted" aria-live="polite"></div>
+</section>
+<section class="panel">
+<h2>الاستطلاعات التي أعادتها الخدمة</h2>
+<div id="polls">بانتظار نتيجة الفحص...</div>
+</section>
+<p class="muted">بعد الفحص، أرسل للإدارة نص النتيجة الظاهر هنا. لا تشارك رموز الدخول أو أي أسرار.</p>
+</main>
+<footer>صفحة تشخيص مستقلة — لا تؤثر في صفحة المسابقات الحالية</footer>
+<script type="module">
+import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+const firebaseConfig={apiKey:"AIzaSyChjppk7sRQ6-43aMPM5OwQjoz5Fno8lCE",authDomain:"dar-al-naeem-union.firebaseapp.com",projectId:"dar-al-naeem-union",storageBucket:"dar-al-naeem-union.firebasestorage.app",messagingSenderId:"65313770148",appId:"1:65313770148:web:88ea9c89d91b2dada07431"};
+const WORKER_API="https://secure-poll-voting-dar-al-naeem-image-upload.wodhgar0.workers.dev";
+const $=id=>document.getElementById(id);
+function status(id,message,good){const el=$(id);el.textContent=message;el.className="status "+(good===true?"ok":good===false?"bad":"")}
+function dateText(v){if(!v)return "غير محدد";const d=new Date(v);return Number.isNaN(d.getTime())?"غير محدد":d.toLocaleString("ar-EG")}
+async function api(path,token){const r=await fetch(WORKER_API+path,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify(path==="/polls/list"?{}:{pollId:window.__diagnosticPollId})});let data={};try{data=await r.json()}catch{}if(!r.ok||data.success===false)throw new Error(data.error||("HTTP "+r.status));return data}
+function showPoll(p,result){const wrap=document.createElement("article");wrap.className="poll";const h=document.createElement("h3");h.textContent=p.question||"استطلاع دون عنوان";wrap.append(h);const meta=document.createElement("p");meta.className="muted";meta.textContent="الحالة: نشط | نهاية الاستطلاع: "+dateText(p.endAt);wrap.append(meta);if(result?.resultsHidden){const x=document.createElement("p");x.textContent="النتائج مخفية حتى يصوّت المشارك.";wrap.append(x)}else if(Array.isArray(result?.counts)){const total=Number(result.totalVotes)||0;(p.options||[]).forEach((option,i)=>{const n=Number(result.counts[i])||0,pct=total?Math.round(n/total*100):0,row=document.createElement("div"),label=document.createElement("div"),bar=document.createElement("div"),fill=document.createElement("i");row.className="result";const a=document.createElement("span"),b=document.createElement("b");a.textContent=String(option);b.textContent=pct+"% ("+n+")";label.append(a,b);bar.className="bar";fill.style.width=pct+"%";bar.append(fill);wrap.append(label,bar)});const totalEl=document.createElement("p");totalEl.className="muted";totalEl.textContent="إجمالي الأصوات: "+total+" | حالة حساب الفحص: "+(result.hasVoted?"سبق له التصويت":"لم يصوّت");wrap.append(totalEl)}else{const x=document.createElement("p");x.className="muted";x.textContent="تم تحميل بيانات الاستطلاع، لكن لم تصل بيانات النتائج.";wrap.append(x)}$("polls").append(wrap)}
+async function run(){try{const app=getApps().length?getApps()[0]:initializeApp(firebaseConfig),auth=getAuth(app);const credential=await signInAnonymously(auth);const token=await credential.user.getIdToken();status("auth","1. نجح تسجيل الدخول المجهول إلى Firebase.",true);const data=await api("/polls/list",token);const polls=Array.isArray(data.polls)?data.polls:[];status("list","2. نجح الاتصال بـ Worker التجريبي. عدد الاستطلاعات النشطة: "+polls.length,true);if(!polls.length){$("polls").textContent="استجابت الخدمة بنجاح، لكنها لم تُرجع استطلاعات نشطة.";return} $("polls").replaceChildren();let passed=0;for(const p of polls){try{window.__diagnosticPollId=p.id;const result=await api("/polls/results",token);showPoll(p,result);passed++}catch(e){const row=document.createElement("div");row.className="status bad";row.textContent="تعذر قراءة نتائج الاستطلاع («"+(p.question||p.id)+"»): "+e.message;$("polls").append(row)}}$("details").textContent="اكتمل الفحص: نجح تحميل القائمة، ونجحت قراءة النتائج لـ "+passed+" من "+polls.length+" استطلاعاً. لم يتم إرسال أي تصويت."}catch(e){const msg=e?.message||String(e);status("auth","تعذر إكمال المصادقة أو الفحص: "+msg,false);status("list","لم يكتمل طلب قائمة الاستطلاعات.",false);$("polls").textContent="راجع رسالة الخطأ أعلاه. لا توجد أي عملية تصويت في هذه الصفحة."}}
+run();
+</script>
+</body>
+</html>
