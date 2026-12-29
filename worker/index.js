@@ -207,7 +207,8 @@ async function pollResults(pollId, uid, token) {
     if (!validPollOptions(poll.options)) return { error: "Poll options are invalid", status: 409 };
     const own = voteDoc ? decodeDocument(voteDoc) : null;
     const privateData = resultDoc ? decodeDocument(resultDoc) : null;
-    const needsMigration = !privateData || Object.prototype.hasOwnProperty.call(poll, "voteCounts") ||
+    const needsMigration = !privateData || !validCounts(privateData.counts, poll.options.length) ||
+      Object.prototype.hasOwnProperty.call(poll, "voteCounts") ||
       Object.prototype.hasOwnProperty.call(poll, "totalVotes");
     let counts = privateData && validCounts(privateData.counts, poll.options.length)
       ? privateData.counts.map(Number)
