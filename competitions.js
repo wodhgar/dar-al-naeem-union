@@ -2,7 +2,7 @@ import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/11.10.0/
 import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {getFirestore,collection,addDoc,serverTimestamp,query,where,getDocs} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyChjppk7sRQ6-43aMPM5OwQjoz5Fno8lCE",authDomain:"dar-al-naeem-union.firebaseapp.com",projectId:"dar-al-naeem-union",storageBucket:"dar-al-naeem-union.firebasestorage.app",messagingSenderId:"65313770148",appId:"1:65313770148:web:88ea9c89d91b2dada07431"};
-const WORKER_API="https://dar-al-naeem-image-upload.wodhgar0.workers.dev";
+const WORKER_API="https://secure-poll-voting-dar-al-naeem-image-upload.wodhgar0.workers.dev";
 const app=getApps().length?getApps()[0]:initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);let userPromise;
 async function participant(){if(auth.currentUser)return auth.currentUser;if(!userPromise)userPromise=signInAnonymously(auth).then(x=>x.user).catch(e=>{userPromise=null;throw e});return userPromise}
 async function pollApi(path,data){const u=await participant(),token=await u.getIdToken();const response=await fetch(WORKER_API+path,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify(data)});let result={};try{result=await response.json()}catch{}if(!response.ok||result.success===false)throw new Error(result.error||"HTTP "+response.status);return result}
