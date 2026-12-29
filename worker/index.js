@@ -203,7 +203,16 @@ async function listActivePolls(token) {
       if (poll.status !== "active" || !validPollOptions(poll.options)) continue;
       const id = String(document.name || "").split("/").pop();
       if (!/^[A-Za-z0-9_-]{1,150}$/.test(id)) continue;
-      polls.push({ id, ...poll });
+      // Return only public display fields. Never expose legacy vote aggregates or internal metadata.
+      polls.push({
+        id,
+        question: typeof poll.question === "string" ? poll.question.slice(0, 500) : "",
+        description: typeof poll.description === "string" ? poll.description.slice(0, 1200) : "",
+        options: poll.options,
+        startAt: poll.startAt || null,
+        endAt: poll.endAt || null,
+        showResults: poll.showResults !== false
+      });
     }
     pageToken = page.nextPageToken || "";
   } while (pageToken);
