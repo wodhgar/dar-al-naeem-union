@@ -192,21 +192,51 @@ function validCounts(counts, optionLength) {
 }
 async function pollResults(pollId, uid, token) {
   if (!/^[A-Za-z0-9_-]{1,150}$/.test(pollId)) return { error: "Invalid poll ID", status: 400 };
-  const pollDoc = await getDocument("polls/" + encodeURIComponent(pollId), token);
-  if (!pollDoc) return { error: "Poll not found", status: 404 };
-  const poll = decodeDocument(pollDoc);
-  if (poll.status !== "active") return { error: "Poll is not active", status: 409 };
-  if (pollTimeState(poll) !== "open") return { error: "Poll is not currently open", status: 409 };
-  if (!validPollOptions(poll.options)) return { error: "Poll options are invalid", status: 409 };
-  const voteDoc = await getDocument("polls/" + encodeURIComponent(pollId) + "/votes/" + encodeURIComponent(uid), token);
-  const own = voteDoc ? decodeDocument(voteDoc) : null;
-  if (poll.showResults === false && !own) return { success: true, hasVoted: false, resultsHidden: true };
-  const privateDoc = await getDocument("pollResults/" + encodeURIComponent(pollId), token);
-  const privateData = privateDoc ? decodeDocument(privateDoc) : null;
-  const counts = privateData && validCounts(privateData.counts, poll.options.length)
-    ? privateData.counts.map(Number)
-    : await legacyVoteCounts(pollId, poll, token);
-  return { success: true, hasVoted: !!own, optionIndex: own ? Number(own.optionIndex) : null, counts, totalVotes: counts.reduce((a,b) => a+b, 0) };
+  const pollPath = "polls/" + encodeURIComponent(pollId);
+  const resultPath = "pollResults/" + encodeURIComponent(pollId);
+  const votePath = pollPath + "/votes/" + encodeURIComponent(uid);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const transaction = await beginTransaction(token);
+    const pollDoc = await getDocument(pollPath, token, transaction);
+    const resultDoc = await getDocument(resultPath, token, transaction);
+    const voteDoc = await getDocument(votePath, token, transaction);
+    if (!pollDoc) return { error: "Poll not found", status: 404 };
+    const poll = decodeDocument(pollDoc);
+    if (poll.status !== "active") return { error: "Poll is not active", status: 409 };
+    if (pollTimeState(poll) !== "open") return { error: "Poll is not currently open", status: 409 };
+    if (!validPollOptions(poll.options)) return { error: "Poll options are invalid", status: 409 };
+    const own = voteDoc ? decodeDocument(voteDoc) : null;
+    if (poll.showResults === false && !own) return { success: true, hasVoted: false, resultsHidden: true };
+    const privateData = resultDoc ? decodeDocument(resultDoc) : null;
+    const needsMigration = !privateData || Object.prototype.hasOwnProperty.call(poll, "voteCounts") ||
+      Object.prototype.hasOwnProperty.call(poll, "totalVotes");
+    let counts = privateData && validCounts(privateData.counts, poll.options.length)
+      ? privateData.counts.map(Number)
+      : await legacyVoteCounts(pollId, poll, token);
+    if (needsMigration) {
+      const resultName = FIRESTORE_ROOT + "/" + resultPath;
+      const writes = [];
+      if (!privateData) {
+        writes.push({ update: { name: resultName, fields: {
+          counts: { arrayValue: { values: counts.map(intValue) } },
+          totalVotes: intValue(counts.reduce((x,y) => x+y, 0)),
+          updatedAt: timestampValue(new Date())
+        } }, currentDocument: { exists: false } });
+      }
+      if (Object.prototype.hasOwnProperty.call(poll, "voteCounts") || Object.prototype.hasOwnProperty.call(poll, "totalVotes")) {
+        writes.push({ update: { name: FIRESTORE_ROOT + "/" + pollPath, fields: {} },
+          updateMask: { fieldPaths: ["voteCounts", "totalVotes"] } });
+      }
+      try { await commitTransaction(token, transaction, writes); }
+      catch (error) {
+        if (attempt < 2 && ["ABORTED", "FAILED_PRECONDITION", "ALREADY_EXISTS"].includes(error.message)) continue;
+        throw error;
+      }
+    }
+    return { success: true, hasVoted: !!own, optionIndex: own ? Number(own.optionIndex) : null,
+      counts, totalVotes: counts.reduce((x,y) => x+y, 0) };
+  }
+  return { error: "Could not migrate poll results", status: 409 };
 }
 async function handlePollApi(request, env, path, claims) {
   const body = await request.json();
@@ -254,13 +284,17 @@ async function handlePollApi(request, env, path, claims) {
     const resultWrite = resultDoc
       ? { update: { name: resultName, fields: resultFields }, updateMask: { fieldPaths: ["counts", "totalVotes", "updatedAt"] } }
       : { update: { name: resultName, fields: resultFields }, currentDocument: { exists: false } };
+    const writes = [resultWrite,
+      { update: { name: voteName, fields: {
+        uid: stringValue(uid), optionIndex: intValue(optionIndex), createdAt: timestampValue(new Date())
+      } }, currentDocument: { exists: false } }
+    ];
+    if (Object.prototype.hasOwnProperty.call(poll, "voteCounts") || Object.prototype.hasOwnProperty.call(poll, "totalVotes")) {
+      writes.push({ update: { name: FIRESTORE_ROOT + "/" + pollPath, fields: {} },
+        updateMask: { fieldPaths: ["voteCounts", "totalVotes"] } });
+    }
     try {
-      await commitTransaction(token, transaction, [
-        resultWrite,
-        { update: { name: voteName, fields: {
-          uid: stringValue(uid), optionIndex: intValue(optionIndex), createdAt: timestampValue(new Date())
-        } }, currentDocument: { exists: false } }
-      ]);
+      await commitTransaction(token, transaction, writes);
       return json({ success: true, message: "تم تسجيل صوتك.", hasVoted: true, optionIndex, counts, totalVotes: total });
     } catch (error) {
       if (attempt < 3 && ["ABORTED", "FAILED_PRECONDITION", "ALREADY_EXISTS"].includes(error.message)) continue;
