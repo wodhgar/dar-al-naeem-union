@@ -3,7 +3,7 @@ const ALLOWED_ORIGIN = "https://wodhgar.github.io";
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const FIREBASE_JWKS_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
 const FIRESTORE_ROOT = "https://firestore.googleapis.com/v1/projects/" + PROJECT_ID + "/databases/(default)/documents";
-const VOTE_API_PATHS = new Set(["/polls/vote", "/polls/results"]);
+const VOTE_API_PATHS = new Set(["/polls/list", "/polls/vote", "/polls/results"]);
 let serviceTokenCache = null;
 
 function json(data, status = 200, origin = ALLOWED_ORIGIN) {
@@ -190,6 +190,25 @@ function validCounts(counts, optionLength) {
   return Array.isArray(counts) && counts.length === optionLength &&
     counts.every(n => Number.isSafeInteger(Number(n)) && Number(n) >= 0);
 }
+async function listActivePolls(token) {
+  const polls = [];
+  let pageToken = "";
+  do {
+    const url = new URL(FIRESTORE_ROOT + "/polls");
+    url.searchParams.set("pageSize", "1000");
+    if (pageToken) url.searchParams.set("pageToken", pageToken);
+    const page = await firestoreRequest(url.toString(), token);
+    for (const document of page.documents || []) {
+      const poll = decodeDocument(document);
+      if (poll.status !== "active" || !validPollOptions(poll.options)) continue;
+      const id = String(document.name || "").split("/").pop();
+      if (!/^[A-Za-z0-9_-]{1,150}$/.test(id)) continue;
+      polls.push({ id, ...poll });
+    }
+    pageToken = page.nextPageToken || "";
+  } while (pageToken);
+  return polls;
+}
 async function pollResults(pollId, uid, token) {
   if (!/^[A-Za-z0-9_-]{1,150}$/.test(pollId)) return { error: "Invalid poll ID", status: 400 };
   const pollPath = "polls/" + encodeURIComponent(pollId);
@@ -227,10 +246,14 @@ async function pollResults(pollId, uid, token) {
 }
 async function handlePollApi(request, env, path, claims) {
   const body = await request.json();
-  const pollId = String(body.pollId || "");
-  if (!/^[A-Za-z0-9_-]{1,150}$/.test(pollId)) return json({ success: false, error: "معرّف الاستطلاع غير صحيح." }, 400);
   const uid = claims.sub;
   const token = await serviceAccessToken(env);
+  if (path === "/polls/list") {
+    const polls = await listActivePolls(token);
+    return json({ success: true, polls });
+  }
+  const pollId = String(body.pollId || "");
+  if (!/^[A-Za-z0-9_-]{1,150}$/.test(pollId)) return json({ success: false, error: "معرّف الاستطلاع غير صحيح." }, 400);
   if (path === "/polls/results") {
     const result = await pollResults(pollId, uid, token);
     return json(result, result.status || 200);
