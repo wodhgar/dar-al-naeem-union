@@ -308,10 +308,6 @@ async function handlePollApi(request, env, path, claims) {
         uid: stringValue(uid), optionIndex: intValue(optionIndex), createdAt: timestampValue(new Date())
       } }, currentDocument: { exists: false } }
     ];
-    if (Object.prototype.hasOwnProperty.call(poll, "voteCounts") || Object.prototype.hasOwnProperty.call(poll, "totalVotes")) {
-      writes.push({ update: { name: FIRESTORE_ROOT + "/" + pollPath, fields: {} },
-        updateMask: { fieldPaths: ["voteCounts", "totalVotes"] } });
-    }
     try {
       await commitTransaction(token, transaction, writes);
       return json({ success: true, message: "تم تسجيل صوتك.", hasVoted: true, optionIndex, counts, totalVotes: total });
