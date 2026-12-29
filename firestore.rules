@@ -72,7 +72,8 @@ service cloud.firestore {
 
     // النتائج الخاصة لا تُقرأ أو تُكتب من تطبيقات المتصفح.
     match /pollResults/{pollId} {
-      allow read, write: if false;
+      allow read: if isAdmin();
+      allow create, update, delete: if false;
     }
 
     // المسابقات المنشورة متاحة للقراءة، والإدارة تتحكم في النشر والتعديل.
