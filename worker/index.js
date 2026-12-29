@@ -206,7 +206,6 @@ async function pollResults(pollId, uid, token) {
     if (pollTimeState(poll) !== "open") return { error: "Poll is not currently open", status: 409 };
     if (!validPollOptions(poll.options)) return { error: "Poll options are invalid", status: 409 };
     const own = voteDoc ? decodeDocument(voteDoc) : null;
-    if (poll.showResults === false && !own) return { success: true, hasVoted: false, resultsHidden: true };
     const privateData = resultDoc ? decodeDocument(resultDoc) : null;
     const needsMigration = !privateData || Object.prototype.hasOwnProperty.call(poll, "voteCounts") ||
       Object.prototype.hasOwnProperty.call(poll, "totalVotes");
@@ -233,6 +232,7 @@ async function pollResults(pollId, uid, token) {
         throw error;
       }
     }
+    if (poll.showResults === false && !own) return { success: true, hasVoted: false, resultsHidden: true };
     return { success: true, hasVoted: !!own, optionIndex: own ? Number(own.optionIndex) : null,
       counts, totalVotes: counts.reduce((x,y) => x+y, 0) };
   }
