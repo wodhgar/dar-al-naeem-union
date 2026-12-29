@@ -167,7 +167,7 @@ function validPollOptions(options) {
   return Array.isArray(options) && options.length >= 2 && options.length <= 8 &&
     options.every(option => typeof option === "string" && option.trim().length > 0 && option.length <= 200);
 }
-async function readVoteCounts(pollId, poll, token) {
+async function legacyVoteCounts(pollId, poll, token) {
   const stored = Array.isArray(poll.voteCounts) ? poll.voteCounts : null;
   if (stored && stored.length === (poll.options || []).length &&
       stored.every(n => Number.isSafeInteger(Number(n)) && Number(n) >= 0)) return stored.map(Number);
@@ -186,6 +186,10 @@ async function readVoteCounts(pollId, poll, token) {
   } while (pageToken);
   return counts;
 }
+function validCounts(counts, optionLength) {
+  return Array.isArray(counts) && counts.length === optionLength &&
+    counts.every(n => Number.isSafeInteger(Number(n)) && Number(n) >= 0);
+}
 async function pollResults(pollId, uid, token) {
   if (!/^[A-Za-z0-9_-]{1,150}$/.test(pollId)) return { error: "Invalid poll ID", status: 400 };
   const pollDoc = await getDocument("polls/" + encodeURIComponent(pollId), token);
@@ -197,7 +201,11 @@ async function pollResults(pollId, uid, token) {
   const voteDoc = await getDocument("polls/" + encodeURIComponent(pollId) + "/votes/" + encodeURIComponent(uid), token);
   const own = voteDoc ? decodeDocument(voteDoc) : null;
   if (poll.showResults === false && !own) return { success: true, hasVoted: false, resultsHidden: true };
-  const counts = await readVoteCounts(pollId, poll, token);
+  const privateDoc = await getDocument("pollResults/" + encodeURIComponent(pollId), token);
+  const privateData = privateDoc ? decodeDocument(privateDoc) : null;
+  const counts = privateData && validCounts(privateData.counts, poll.options.length)
+    ? privateData.counts.map(Number)
+    : await legacyVoteCounts(pollId, poll, token);
   return { success: true, hasVoted: !!own, optionIndex: own ? Number(own.optionIndex) : null, counts, totalVotes: counts.reduce((a,b) => a+b, 0) };
 }
 async function handlePollApi(request, env, path, claims) {
@@ -214,10 +222,12 @@ async function handlePollApi(request, env, path, claims) {
   if (!Number.isInteger(optionIndex) || optionIndex < 0 || optionIndex > 7) return json({ success: false, error: "الخيار المحدد غير صحيح." }, 400);
   const pollPath = "polls/" + encodeURIComponent(pollId);
   const votePath = pollPath + "/votes/" + encodeURIComponent(uid);
-  for (let attempt = 0; attempt < 3; attempt++) {
+  const resultPath = "pollResults/" + encodeURIComponent(pollId);
+  for (let attempt = 0; attempt < 4; attempt++) {
     const transaction = await beginTransaction(token);
     const pollDoc = await getDocument(pollPath, token, transaction);
     const voteDoc = await getDocument(votePath, token, transaction);
+    const resultDoc = await getDocument(resultPath, token, transaction);
     if (!pollDoc) return json({ success: false, error: "الاستطلاع غير موجود." }, 404);
     const poll = decodeDocument(pollDoc);
     if (poll.status !== "active") return json({ success: false, error: "الاستطلاع غير نشط أو تم إيقافه." }, 409);
@@ -228,24 +238,32 @@ async function handlePollApi(request, env, path, claims) {
     if (!validPollOptions(options)) return json({ success: false, error: "خيارات الاستطلاع غير صحيحة." }, 409);
     if (optionIndex >= options.length) return json({ success: false, error: "الخيار المحدد غير موجود." }, 400);
     if (voteDoc) return json({ success: false, error: "سبق لهذا الحساب التصويت في هذا الاستطلاع." }, 409);
-    const counts = await readVoteCounts(pollId, poll, token);
+    const existingResult = resultDoc ? decodeDocument(resultDoc) : null;
+    const counts = existingResult && validCounts(existingResult.counts, options.length)
+      ? existingResult.counts.map(Number)
+      : await legacyVoteCounts(pollId, poll, token);
     counts[optionIndex] = (Number(counts[optionIndex]) || 0) + 1;
     const total = counts.reduce((a,b) => a+b, 0);
-    const pollName = FIRESTORE_ROOT + "/" + pollPath;
+    const resultName = FIRESTORE_ROOT + "/" + resultPath;
     const voteName = FIRESTORE_ROOT + "/" + votePath;
+    const resultFields = {
+      counts: { arrayValue: { values: counts.map(intValue) } },
+      totalVotes: intValue(total),
+      updatedAt: timestampValue(new Date())
+    };
+    const resultWrite = resultDoc
+      ? { update: { name: resultName, fields: resultFields }, updateMask: { fieldPaths: ["counts", "totalVotes", "updatedAt"] } }
+      : { update: { name: resultName, fields: resultFields }, currentDocument: { exists: false } };
     try {
       await commitTransaction(token, transaction, [
-        { update: { name: pollName, fields: {
-          voteCounts: { arrayValue: { values: counts.map(intValue) } },
-          totalVotes: intValue(total)
-        } }, updateMask: { fieldPaths: ["voteCounts", "totalVotes"] } },
+        resultWrite,
         { update: { name: voteName, fields: {
           uid: stringValue(uid), optionIndex: intValue(optionIndex), createdAt: timestampValue(new Date())
         } }, currentDocument: { exists: false } }
       ]);
       return json({ success: true, message: "تم تسجيل صوتك.", hasVoted: true, optionIndex, counts, totalVotes: total });
     } catch (error) {
-      if (attempt < 2 && ["ABORTED", "FAILED_PRECONDITION", "ALREADY_EXISTS"].includes(error.message)) continue;
+      if (attempt < 3 && ["ABORTED", "FAILED_PRECONDITION", "ALREADY_EXISTS"].includes(error.message)) continue;
       if (error.message === "ALREADY_EXISTS" || error.message === "FAILED_PRECONDITION") return json({ success: false, error: "سبق لهذا الحساب التصويت أو تغيّرت حالة الاستطلاع." }, 409);
       throw error;
     }
