@@ -216,12 +216,15 @@ async function pollResults(pollId, uid, token) {
     if (needsMigration) {
       const resultName = FIRESTORE_ROOT + "/" + resultPath;
       const writes = [];
-      if (!privateData) {
-        writes.push({ update: { name: resultName, fields: {
+      if (!privateData || !validCounts(privateData.counts, poll.options.length)) {
+        const migratedFields = {
           counts: { arrayValue: { values: counts.map(intValue) } },
           totalVotes: intValue(counts.reduce((x,y) => x+y, 0)),
           updatedAt: timestampValue(new Date())
-        } }, currentDocument: { exists: false } });
+        };
+        writes.push(privateData
+          ? { update: { name: resultName, fields: migratedFields }, updateMask: { fieldPaths: ["counts", "totalVotes", "updatedAt"] } }
+          : { update: { name: resultName, fields: migratedFields }, currentDocument: { exists: false } });
       }
       if (Object.prototype.hasOwnProperty.call(poll, "voteCounts") || Object.prototype.hasOwnProperty.call(poll, "totalVotes")) {
         writes.push({ update: { name: FIRESTORE_ROOT + "/" + pollPath, fields: {} },
