@@ -361,6 +361,13 @@ export default {
       if (!contentType.toLowerCase().includes("application/json") || !VOTE_API_PATHS.has(path)) return json({ success: false, error: "Unsupported request" }, 415);
       return await handlePollApi(request, env, path, claims);
     } catch (error) {
+      console.error("Poll API request failed", {
+        path,
+        errorName: error?.name || "Error",
+        errorMessage: String(error?.message || "Unknown error").slice(0, 300),
+        errorStatus: Number.isFinite(error?.status) ? error.status : null,
+        authStatus: Number.isFinite(error?.authStatus) ? error.authStatus : null
+      });
       if (error.authStatus) return json({ success: false, error: error.authStatus === 401 ? "رمز الدخول غير صالح أو منتهي الصلاحية." : "تعذر التحقق من الهوية مؤقتاً. حاول لاحقاً." }, error.authStatus);
       return json({ success: false, error: "تعذر تنفيذ الطلب. تحقق من إعدادات العامل وصلاحيات قاعدة البيانات." }, 500);
     }
