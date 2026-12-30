@@ -1,136 +1,42 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>الغرفة العامة - اتحاد دار النعيم</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-
-<body>
-
-<header>
-    <h1>اتحاد دار النعيم للتنمية</h1>
-    <p>الغرفة العامة</p>
-</header>
-
-<main>
-    <section id="public-room">
-        <h2>الغرفة العامة</h2>
-
-        <div id="chat-box">
-            <p>مرحباً بكم في الغرفة العامة لاتحاد دار النعيم للتنمية</p>
-        </div>
-
-        <div class="chat-form">
-            <input type="text" id="user-name"
-                placeholder="اكتب اسمك">
-
-            <input type="text" id="message-input"
-                placeholder="اكتب رسالتك هنا">
-
-            <button id="send-btn">إرسال</button>
-        </div>
-    </section>
-
-    <a href="index.html">العودة إلى الصفحة الرئيسية</a>
-</main>
-
-<footer>
-    جميع الحقوق محفوظة لاتحاد دار النعيم للتنمية
-</footer>
-
-
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>غرفة الاتحاد</title><link rel="stylesheet" href="style.css"><style>
+main{width:min(900px,94%);margin:25px auto}.panel{background:#fff;border:1px solid #d5e4da;border-radius:12px;padding:18px;margin:14px 0}.messages{height:55vh;min-height:300px;overflow:auto;background:#f3f8f4;border:1px solid #d5e4da;border-radius:9px;padding:12px}.msg{background:#fff;border:1px solid #d5e4da;border-right:4px solid #d8ad55;border-radius:8px;padding:10px;margin:8px 0}.msg strong{color:#0d5c28}.msg small{display:block;color:#607267}.formrow{display:flex;gap:8px;margin-top:12px}.formrow input{flex:1;min-width:0;padding:11px;border:1px solid #cbd9cf;border-radius:8px;font:inherit}.formrow button,button{background:#0d5c28;color:#fff;border:0;border-radius:8px;padding:10px 16px;font:inherit;cursor:pointer}.status{padding:10px;background:#fff9e9;border-radius:8px;margin:10px 0}.badge{display:inline-block;background:#eaf5ee;color:#0d5c28;border:1px solid #b9d5c1;border-radius:20px;padding:2px 10px;font-weight:700}
+</style></head><body><header><h1>اتحاد دار النعيم للتنمية</h1><p id="roomSubtitle">غرفة الاتحاد</p></header><nav id="siteNavigation"></nav><script src="navigation.js" defer></script><main><section class="panel"><h2 id="roomTitle">غرفة الاتحاد</h2><p id="identity"></p><div id="status" class="status">جارٍ التحقق من حسابك وصلاحية الدخول...</div><form id="loginForm" hidden><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required><button type="submit">تسجيل الدخول</button></form><button id="logout" hidden type="button">تسجيل الخروج</button></section><section id="chatPanel" class="panel" hidden><div id="messages" class="messages" aria-live="polite"></div><form id="sendForm" class="formrow"><input id="message" maxlength="2000" placeholder="اكتب رسالتك..." required><button type="submit">إرسال</button></form></section><p><a href="rooms.html">العودة إلى قائمة الغرف</a></p></main>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyBO-14sgAGb9IEjW98t5etF_-7RLMRjykg",
-  authDomain: "dar-al-naeem-union.firebaseapp.com",
-  projectId: "dar-al-naeem-union",
-  storageBucket: "dar-al-naeem-union.firebasestorage.app",
-  messagingSenderId: "65313770148",
-  appId: "1:65313770148:web:88ea9c89d91b2dada07431",
-  measurementId: "G-3521JBV1JW"
-};
-
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-const auth = getAuth(app);
-const chatBox = document.getElementById("chat-box");
-const sendBtn = document.getElementById("send-btn");
-const nameInput = document.getElementById("user-name");
-const messageInput = document.getElementById("message-input");
-
-function showMessage(text, isError = false) {
-  const note = document.createElement("p");
-  note.textContent = text;
-  note.style.color = isError ? "#a22" : "#0d5c28";
-  note.setAttribute("role", "status");
-  chatBox.prepend(note);
+import{initializeApp}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import{getFirestore,doc,getDoc,collection,query,orderBy,onSnapshot,addDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyBO-14sgAGb9IEjW98t5etF_-7RLMRjykg",authDomain:"dar-al-naeem-union.firebaseapp.com",projectId:"dar-al-naeem-union",storageBucket:"dar-al-naeem-union.firebasestorage.app",messagingSenderId:"65313770148",appId:"1:65313770148:web:88ea9c89d91b2dada07431"};
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+const id=new URLSearchParams(location.search).get("room")||"public";
+const names={public:"الغرفة العامة",executive:"غرفة المكتب التنفيذي",senate:"غرفة مجلس الشيوخ",supervision:"غرفة الإشراف"};
+const required={public:["member","executive","senate","supervision"],executive:["executive"],senate:["senate"],supervision:["supervision"]};
+$("roomTitle").textContent=names[id]||"غرفة غير معروفة";$("roomSubtitle").textContent=names[id]||"غرفة غير معروفة";document.title=(names[id]||"غرفة")+" | اتحاد دار النعيم";
+let stop=null,profile=null;
+function status(s){$("status").textContent=s}
+function stopChat(){if(stop){stop();stop=null}$("chatPanel").hidden=true}
+function startChat(){
+ if(stop)stop();
+ const q=query(collection(db,"rooms",id,"messages"),orderBy("createdAt","asc"));
+ stop=onSnapshot(q,snap=>{const box=$("messages");box.replaceChildren();snap.forEach(d=>{const m=d.data(),card=document.createElement("article");card.className="msg";const who=document.createElement("strong");who.textContent=m.name||"عضو";const body=document.createElement("p");body.textContent=m.text||"";const time=document.createElement("small");time.textContent=m.createdAt?.toDate?m.createdAt.toDate().toLocaleString("ar"): "الآن";card.append(who,body,time);box.append(card)});box.scrollTop=box.scrollHeight},err=>{stopChat();status("رفضت قاعدة البيانات الدخول أو تعذر تحميل الرسائل: "+(err.code||err.message))});
+ $("chatPanel").hidden=false;
 }
-
-async function startRoom() {
-  sendBtn.disabled = true;
-  try {
-    await signInAnonymously(auth);
-    onSnapshot(collection(db, "messages"), (snapshot) => {
-      chatBox.replaceChildren();
-      snapshot.docs.forEach((item) => {
-        const data = item.data();
-        const card = document.createElement("article");
-        card.style.cssText = "padding:10px;margin:8px 0;background:#fff;border:1px solid #d5e4da;border-radius:8px";
-        const author = document.createElement("strong");
-        author.textContent = data.name || "عضو";
-        const body = document.createElement("p");
-        body.textContent = data.message || "";
-        const time = document.createElement("small");
-        time.textContent = data.time || "";
-        card.append(author, body, time);
-        chatBox.appendChild(card);
-      });
-    }, (error) => showMessage("تعذر تحميل الرسائل: " + error.message, true));
-    sendBtn.disabled = false;
-  } catch (error) {
-    showMessage("تعذر الاتصال بالغرفة: " + error.code + " — " + error.message, true);
-  }
-}
-
-sendBtn.addEventListener("click", async () => {
-  const name = nameInput.value.trim();
-  const message = messageInput.value.trim();
-  if (!name || !message) {
-    showMessage("يرجى كتابة الاسم والرسالة.", true);
-    return;
-  }
-  if (!auth.currentUser) {
-    showMessage("جارٍ الاتصال؛ حاول الإرسال بعد لحظات.", true);
-    return;
-  }
-  sendBtn.disabled = true;
-  try {
-    await addDoc(collection(db, "messages"), {
-      name,
-      message,
-      time: new Date().toLocaleString("ar"),
-      createdAt: new Date()
-    });
-    messageInput.value = "";
-  } catch (error) {
-    showMessage("تعذر إرسال الرسالة: " + error.code + " — " + error.message, true);
-  } finally {
-    sendBtn.disabled = false;
-  }
+onAuthStateChanged(auth,async user=>{
+ stopChat();profile=null;
+ if(!user){$("identity").textContent="";$("loginForm").hidden=false;$("logout").hidden=true;status("سجّل الدخول بحسابك المعتمد في الاتحاد.");return}
+ $("loginForm").hidden=true;$("logout").hidden=false;
+ try{
+  const admin=await getDoc(doc(db,"admins",user.uid));
+  const snap=await getDoc(doc(db,"roomAccess",user.uid));
+  const data=snap.exists()?snap.data():null;
+  const allowed=admin.exists()&&admin.data().role==="admin"||!!(data&&data.active===true&&(required[id]||[]).includes(data.badge));
+  if(!names[id]||!allowed){status("لا تملك الشارة المطلوبة لدخول هذه الغرفة. راجع إدارة الاتحاد.");$("identity").textContent="الحساب: "+(user.email||user.uid);return}
+  profile=data||{displayName:user.email||"مدير الاتحاد",badge:"admin"};
+  const labels={member:"عضو",executive:"المكتب التنفيذي",senate:"مجلس الشيوخ",supervision:"الإشراف",admin:"مدير"};
+  $("identity").innerHTML="مرحباً، "+String(profile.displayName||"عضو")+" <span class='badge'>"+(labels[profile.badge]||"مدير")+"</span>";
+  status("تم التحقق من هويتك وصلاحية دخول الغرفة.");startChat();
+ }catch(e){status("تعذر التحقق من الصلاحيات: "+(e.code||e.message))}
 });
-
-messageInput.addEventListener("keydown", (event) => {
-  if (event.key === "Enter") sendBtn.click();
-});
-
-startRoom();
-</script>
-
-\n</body>
-</html>
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);status("تم تسجيل الدخول، جارٍ فحص الشارة...")}catch(err){status("تعذر تسجيل الدخول: "+(err.code||err.message))}});
+$("logout").addEventListener("click",()=>signOut(auth));
+$("sendForm").addEventListener("submit",async e=>{e.preventDefault();const text=$("message").value.trim();if(!text||!auth.currentUser||!profile)return;const btn=$("sendForm").querySelector("button");btn.disabled=true;try{await addDoc(collection(db,"rooms",id,"messages"),{uid:auth.currentUser.uid,name:profile.displayName||"عضو",text,createdAt:serverTimestamp()});$("message").value=""}catch(err){status("تعذر إرسال الرسالة: "+(err.code||err.message))}finally{btn.disabled=false}});
+</script></body></html>
