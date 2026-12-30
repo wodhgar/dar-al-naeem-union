@@ -1,119 +1,126 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() {
-      return request.auth != null;
-    }
+    function signedIn() { return request.auth != null; }
     function isAdmin() {
       return signedIn()
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
         && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == "admin";
+    }
+    function memberRecord() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/roomAccess/$(request.auth.uid))
+        && get(/databases/$(database)/documents/roomAccess/$(request.auth.uid)).data.active == true;
+    }
+    function hasBadge(badge) {
+      return isAdmin() || (memberRecord()
+        && get(/databases/$(database)/documents/roomAccess/$(request.auth.uid)).data.badge == badge);
+    }
+    function canEnterRoom(roomId) {
+      return isAdmin()
+        || (roomId == "public" && memberRecord()
+          && get(/databases/$(database)/documents/roomAccess/$(request.auth.uid)).data.badge in ["member","executive","senate","supervision"])
+        || (roomId == "executive" && hasBadge("executive"))
+        || (roomId == "senate" && hasBadge("senate"))
+        || (roomId == "supervision" && hasBadge("supervision"));
     }
     function publishedPost(postId) {
       return exists(/databases/$(database)/documents/posts/$(postId))
         && get(/databases/$(database)/documents/posts/$(postId)).data.status == "published";
     }
 
-    match /messages/{messageId} {
-      allow read, write: if signedIn();
+    match /roomAccess/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin()
+        && request.resource.data.keys().hasOnly(["uid","displayName","badge","active","updatedAt","updatedBy"])
+        && request.resource.data.uid == uid
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() >= 2
+        && request.resource.data.displayName.size() <= 80
+        && request.resource.data.badge in ["member","executive","senate","supervision"]
+        && request.resource.data.active is bool;
     }
 
+    match /rooms/{roomId}/messages/{messageId} {
+      allow read: if canEnterRoom(roomId);
+      allow create: if canEnterRoom(roomId)
+        && request.resource.data.keys().hasOnly(["uid","name","text","createdAt"])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 1
+        && request.resource.data.text.size() <= 2000
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if isAdmin();
+    }
+
+    match /messages/{messageId} { allow read, write: if signedIn(); }
     match /admins/{adminId} {
       allow read: if isAdmin();
       allow write: if false;
     }
-
     match /posts/{postId} {
       allow read: if resource.data.status == "published" || isAdmin();
       allow create, update, delete: if isAdmin();
-
       match /likes/{userId} {
         allow read: if publishedPost(postId) || isAdmin();
-        allow create: if signedIn()
-          && publishedPost(postId)
-          && request.auth.uid == userId
-          && request.resource.data.keys().hasOnly(["uid", "createdAt"])
-          && request.resource.data.uid == request.auth.uid
-          && request.resource.data.createdAt == request.time;
-        allow delete: if signedIn()
-          && publishedPost(postId)
-          && request.auth.uid == userId
-          && resource.data.uid == request.auth.uid;
+        allow create: if signedIn() && publishedPost(postId) && request.auth.uid == userId
+          && request.resource.data.keys().hasOnly(["uid","createdAt"])
+          && request.resource.data.uid == request.auth.uid && request.resource.data.createdAt == request.time;
+        allow delete: if signedIn() && publishedPost(postId) && request.auth.uid == userId && resource.data.uid == request.auth.uid;
         allow update: if false;
       }
-
       match /comments/{commentId} {
         allow read: if (publishedPost(postId) && resource.data.status == "approved") || isAdmin();
-        allow create: if signedIn()
-          && publishedPost(postId)
-          && request.resource.data.keys().hasOnly(["uid", "name", "text", "status", "createdAt"])
+        allow create: if signedIn() && publishedPost(postId)
+          && request.resource.data.keys().hasOnly(["uid","name","text","status","createdAt"])
           && request.resource.data.uid == request.auth.uid
-          && request.resource.data.name is string
-          && request.resource.data.name.size() <= 80
-          && request.resource.data.text is string
-          && request.resource.data.text.size() >= 2
-          && request.resource.data.text.size() <= 800
-          && request.resource.data.status == "pending"
-          && request.resource.data.createdAt == request.time;
+          && request.resource.data.name is string && request.resource.data.name.size() <= 80
+          && request.resource.data.text is string && request.resource.data.text.size() >= 2 && request.resource.data.text.size() <= 800
+          && request.resource.data.status == "pending" && request.resource.data.createdAt == request.time;
         allow update, delete: if isAdmin();
       }
     }
-
-    // استطلاعات الرأي: يقرأ الجمهور الاستطلاعات النشطة، والإدارة وحدها تنشئها وتديرها.
     match /polls/{pollId} {
       allow read: if resource.data.status == "active" || isAdmin();
       allow create, update, delete: if isAdmin();
-
-      // وثيقة واحدة لكل حساب مشارك تمنع تكرار التصويت من الحساب نفسه.
       match /votes/{userId} {
         allow read: if get(/databases/$(database)/documents/polls/$(pollId)).data.status == "active" || isAdmin();
-        allow create: if signedIn()
-          && request.auth.uid == userId
+        allow create: if signedIn() && request.auth.uid == userId
           && get(/databases/$(database)/documents/polls/$(pollId)).data.status == "active"
-          && request.resource.data.keys().hasOnly(["uid", "optionIndex", "createdAt"])
-          && request.resource.data.uid == request.auth.uid
-          && request.resource.data.optionIndex is int
+          && request.resource.data.keys().hasOnly(["uid","optionIndex","createdAt"])
+          && request.resource.data.uid == request.auth.uid && request.resource.data.optionIndex is int
           && request.resource.data.optionIndex >= 0
           && request.resource.data.optionIndex < get(/databases/$(database)/documents/polls/$(pollId)).data.options.size()
           && request.resource.data.createdAt == request.time;
         allow update, delete: if false;
       }
     }
-
-    // المسابقات المنشورة متاحة للقراءة، والإدارة تتحكم في النشر والتعديل.
     match /contests/{contestId} {
       allow read: if resource.data.status == "published" || isAdmin();
       allow create, update, delete: if isAdmin();
     }
-
-    // المشاركات تصل بحالة انتظار ولا يطّلع عليها إلا المدير.
     match /contestSubmissions/{submissionId} {
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(["contestId", "contestTitle", "uid", "name", "answer", "status", "createdAt"])
+        && request.resource.data.keys().hasOnly(["contestId","contestTitle","uid","name","answer","status","createdAt"])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.contestId is string
         && exists(/databases/$(database)/documents/contests/$(request.resource.data.contestId))
         && get(/databases/$(database)/documents/contests/$(request.resource.data.contestId)).data.status == "published"
-        && request.resource.data.name is string
-        && request.resource.data.name.size() <= 80
-        && request.resource.data.answer is string
-        && request.resource.data.answer.size() >= 2
-        && request.resource.data.answer.size() <= 3000
-        && request.resource.data.status == "pending"
-        && request.resource.data.createdAt == request.time;
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.answer is string && request.resource.data.answer.size() >= 2 && request.resource.data.answer.size() <= 3000
+        && request.resource.data.status == "pending" && request.resource.data.createdAt == request.time;
       allow read, update, delete: if isAdmin();
     }
-
-    // مقترحات المجتمع تصل إلى الإدارة للمراجعة ولا تُعرض تلقائياً.
     match /communityIdeas/{ideaId} {
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(["uid", "text", "status", "createdAt"])
+        && request.resource.data.keys().hasOnly(["uid","text","status","createdAt"])
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.text is string
-        && request.resource.data.text.size() >= 5
-        && request.resource.data.text.size() <= 1200
-        && request.resource.data.status == "pending"
-        && request.resource.data.createdAt == request.time;
+        && request.resource.data.text is string && request.resource.data.text.size() >= 5 && request.resource.data.text.size() <= 1200
+        && request.resource.data.status == "pending" && request.resource.data.createdAt == request.time;
       allow read, update, delete: if isAdmin();
     }
   }
