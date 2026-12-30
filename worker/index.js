@@ -112,6 +112,15 @@ async function aggregatePoll(pollId, uid, env) {
       headers: { Authorization: "Bearer " + token }
     });
   if (!ownVote.ok) throw new Error("A recorded vote is required");
+  const ownVoteDocument = await ownVote.json();
+  const lastUpdate = Date.parse(poll.fields?.resultsUpdatedAt?.timestampValue || "");
+  const ownVoteTime = Date.parse(ownVoteDocument.createTime || "");
+  if (Number.isFinite(lastUpdate) && Number.isFinite(ownVoteTime) && ownVoteTime <= lastUpdate) {
+    return {
+      totalVotes: Number(poll.fields?.totalVotes?.integerValue || 0),
+      resultCounts: (poll.fields?.resultCounts?.arrayValue?.values || []).map(value => Number(value.integerValue || 0))
+    };
+  }
   const options = poll.fields?.options?.arrayValue?.values || [];
   if (options.length < 2 || options.length > 8) throw new Error("Poll options are invalid");
   const queryUrl = "https://firestore.googleapis.com/v1/projects/" + PROJECT_ID +
