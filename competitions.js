@@ -1,7 +1,7 @@
 import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {getFirestore,collection,doc,getDocs,getDoc,addDoc,setDoc,serverTimestamp,query,where} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-const cfg={apiKey:"AIzaSyChjppk7sRQ6-43aMPM5OwQjoz5Fno8lCE",authDomain:"dar-al-naeem-union.firebaseapp.com",projectId:"dar-al-naeem-union",storageBucket:"dar-al-naeem-union.firebasestorage.app",messagingSenderId:"65313770148",appId:"1:65313770148:web:88ea9c89d91b2dada07431"};
+const cfg={apiKey:"AIzaSyBO-14sgAGb9IEjW98t5etF_-7RLMRjykg",authDomain:"dar-al-naeem-union.firebaseapp.com",projectId:"dar-al-naeem-union",storageBucket:"dar-al-naeem-union.firebasestorage.app",messagingSenderId:"65313770148",appId:"1:65313770148:web:88ea9c89d91b2dada07431"};
 const app=getApps().length?getApps()[0]:initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);let userPromise;
 const RESULTS_ENDPOINT="https://dar-al-naeem-image-upload.wodhgar0.workers.dev/poll-results";
 async function refreshPublicResults(pollId){const u=auth.currentUser;if(!u)throw new Error("authentication-required");const token=await u.getIdToken();const response=await fetch(RESULTS_ENDPOINT,{method:"POST",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({pollId})});const data=await response.json().catch(()=>({}));if(!response.ok||!data.success)throw new Error(data.error||"results-unavailable");return data;}
