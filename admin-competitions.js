@@ -33,4 +33,12 @@ async function review(ref,value){try{await updateDoc(ref,{status:value,reviewedA
 $("pollAdminForm").addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget,options=$("pollOptions").value.split("\n").map(x=>x.trim()).filter(Boolean);if(options.length<2||options.length>8){status("pollAdminStatus","أدخل من خيارين إلى ثمانية خيارات.");return}const b=form.querySelector("button");b.disabled=true;try{await addDoc(collection(db,"polls"),{question:$("pollQuestion").value.trim(),description:$("pollDescription").value.trim(),options,status:"active",showResults:$("pollShowResults").checked,endAt:endDate("pollEnd"),createdAt:serverTimestamp()});form.reset();status("pollAdminStatus","تم نشر الاستطلاع.");await refresh()}catch(e){status("pollAdminStatus","تعذر النشر: "+(e.code||e.message))}finally{b.disabled=false}});
 $("contestAdminForm").addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget,b=form.querySelector("button");b.disabled=true;try{await addDoc(collection(db,"contests"),{title:$("contestTitle").value.trim(),category:$("contestCategory").value,description:$("contestDescription").value.trim(),imageUrl:$("contestImage").value.trim(),status:"published",endAt:endDate("contestEnd"),createdAt:serverTimestamp()});form.reset();status("contestAdminStatus","تم نشر المسابقة.");await refresh()}catch(e){status("contestAdminStatus","تعذر النشر: "+(e.code||e.message))}finally{b.disabled=false}});
 $("refreshEngagementAdmin").addEventListener("click",()=>refresh().catch(e=>alert("تعذر تحديث البيانات: "+(e.code||e.message))));
-onAuthStateChanged(auth,async user=>{if(!user)return;try{const a=await getDoc(doc(db,"admins",user.uid));if(a.exists()&&a.data().role==="admin")await refresh()}catch(e){console.error("تعذر تحميل إدارة المسابقات والاستطلاعات:",e)}});
+onAuthStateChanged(auth,async user=>{
+ if(!user)return;
+ try{
+  const staff=await getDoc(doc(db,"staffRoles",user.uid));
+  if(staff.exists()&&staff.data().active===true)return;
+  const manager=await getDoc(doc(db,"admins",user.uid));
+  if(manager.exists()&&manager.data().role==="admin")await refresh();
+ }catch(e){console.error("تعذر تحميل إدارة المسابقات والاستطلاعات:",e)}
+});
