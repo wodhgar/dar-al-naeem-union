@@ -18,13 +18,19 @@
 <section><h3>إيقاف حساب أو رفع الإيقاف</h3><p class="muted">الإيقاف لا يعطّل تسجيل الدخول. الحساب الموقوف على مستوى الموقع يُحوّل إلى صفحة توضح السبب وبها تسجيل خروج. لا يمكن للإداري إيقاف المدير العام أو المشرفين أو الإداريين.</p>
 <form id="banForm"><label>Firebase UID للحساب</label><input id="banUid" minlength="10" required><label>نطاق الإيقاف</label><select id="banScope"><option value="site">الموقع والمشاركة العامة</option><option value="rooms">الغرف</option><option value="forums">المنتديات</option><option value="all">الموقع والغرف والمنتديات</option></select><label>سبب الإيقاف</label><textarea id="banReason" maxlength="500" required></textarea><button class="danger">تفعيل الإيقاف</button></form>
 <div id="banStatus" class="status" role="status"></div><h3>سجل الإيقافات</h3><div id="bansList">جارٍ التحميل...</div>
+<section id="moderationPanel"><h3>إدارة المنتديات والمواضيع والغرف</h3>
+<form id="forumForm"><div class="row"><div><label>اسم منتدى جديد</label><input id="forumName" maxlength="100" minlength="3" required></div><div><label>وصف المنتدى</label><input id="forumDescription" maxlength="300"></div></div><button>إضافة منتدى</button></form>
+<h4>المنتديات</h4><div id="forumAdminList">جارٍ التحميل...</div>
+<h4>المواضيع والردود</h4><div id="topicAdminList">جارٍ التحميل...</div>
+<h4>رسائل الغرف</h4><div id="roomAdminList">جارٍ التحميل...</div>
+</section>
 </section></section>
 <p id="status" class="status">سجّل الدخول للمتابعة.</p>
 </main>
 <script type="module">
 import{initializeApp,getApps,getApp}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import{getFirestore,doc,getDoc,setDoc,collection,getDocs,serverTimestamp,updateDoc}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import{getFirestore,doc,getDoc,setDoc,addDoc,deleteDoc,collection,getDocs,serverTimestamp,updateDoc}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyChjppk7sRQ6-43aMPM5OwQjoz5Fno8lCE",authDomain:"dar-al-naeem-union.firebaseapp.com",projectId:"dar-al-naeem-union",storageBucket:"dar-al-naeem-union.firebasestorage.app",messagingSenderId:"65313770148",appId:"1:65313770148:web:88ea9c89d91b2dada07431"};
 const app=getApps().length?getApp():initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);let actor=null,actorRole="";
 function say(id,s){$(id).textContent=s}
@@ -53,7 +59,20 @@ async function load(){
  $("rolesList").replaceChildren();if(roles)roles.forEach(d=>{const x=d.data(),p=document.createElement("p");p.className="entry";p.textContent=(x.displayName||d.id)+" — "+(x.role==="supervisor"?"مشرف عام":"إداري")+" — "+(x.active?"فعال":"غير فعال")+" — UID: "+d.id;$("rolesList").append(p)});
  $("bansList").replaceChildren();if(bans.empty){$("bansList").textContent="لا توجد حسابات موقوفة.";return}
  bans.forEach(d=>{const x=d.data(),p=document.createElement("div");p.className="entry";const title=document.createElement("strong");title.textContent=d.id+" — "+(x.active?"موقوف":"تم رفع الإيقاف");const reason=document.createElement("p");reason.textContent="النطاق: "+(x.scope||"غير محدد")+" · السبب: "+(x.reason||"—");const btn=document.createElement("button");btn.type="button";btn.textContent=x.active?"رفع الإيقاف":"إعادة التفعيل";btn.addEventListener("click",async()=>{btn.disabled=true;try{await updateDoc(d.ref,{active:!x.active,updatedAt:serverTimestamp(),updatedBy:actor.uid});await load()}catch(e){say("banStatus","تعذر تحديث الحالة: "+(e.code||e.message));btn.disabled=false}});p.append(title,reason,btn);$("bansList").append(p)});
+ await loadModeration();
 }
+async function loadModeration(){
+ const forums=await getDocs(collection(db,"forums"));$("forumAdminList").replaceChildren();
+ forums.forEach(d=>{const x=d.data(),p=document.createElement("div");p.className="entry";const t=document.createElement("strong");t.textContent=x.name||d.id;const b=document.createElement("button");b.type="button";b.textContent=x.active?"تعطيل المنتدى":"تفعيل المنتدى";b.addEventListener("click",async()=>{try{await updateDoc(d.ref,{active:!x.active,updatedAt:serverTimestamp()});await loadModeration()}catch(e){say("status","تعذر تغيير حالة المنتدى: "+(e.code||e.message))}});p.append(t,b);$("forumAdminList").append(p)});
+ const topics=await getDocs(collection(db,"forumTopics"));$("topicAdminList").replaceChildren();
+ if(topics.empty)$("topicAdminList").textContent="لا توجد مواضيع.";
+ topics.forEach(d=>{const x=d.data(),p=document.createElement("div");p.className="entry";const t=document.createElement("strong");t.textContent=(x.title||"موضوع")+" — "+(x.author||d.id);const b=document.createElement("button");b.type="button";b.className="danger";b.textContent="حذف الموضوع";b.addEventListener("click",async()=>{if(!confirm("حذف هذا الموضوع؟"))return;try{await deleteDoc(d.ref);await loadModeration()}catch(e){say("status","تعذر حذف الموضوع: "+(e.code||e.message))}});p.append(t,b);$("topicAdminList").append(p)});
+ const replies=await getDocs(collection(db,"forumReplies"));replies.forEach(d=>{const x=d.data(),p=document.createElement("div");p.className="entry";const t=document.createElement("p");t.textContent="رد: "+String(x.body||"").slice(0,180);const b=document.createElement("button");b.type="button";b.className="danger";b.textContent="حذف الرد";b.addEventListener("click",async()=>{try{await deleteDoc(d.ref);await loadModeration()}catch(e){say("status","تعذر حذف الرد: "+(e.code||e.message))}});p.append(t,b);$("topicAdminList").append(p)});
+ $("roomAdminList").replaceChildren();
+ for(const roomId of ["public","executive","senate","supervision"]){const snap=await getDocs(collection(db,"rooms",roomId,"messages"));snap.forEach(d=>{const x=d.data(),p=document.createElement("div");p.className="entry";const t=document.createElement("p");t.textContent=roomId+" · "+(x.name||"عضو")+" : "+String(x.text||"").slice(0,180);const b=document.createElement("button");b.type="button";b.className="danger";b.textContent="حذف الرسالة";b.addEventListener("click",async()=>{try{await deleteDoc(d.ref);p.remove()}catch(e){say("status","تعذر حذف الرسالة: "+(e.code||e.message))}});p.append(t,b);$("roomAdminList").append(p)})}
+}
+$("forumForm").addEventListener("submit",async e=>{e.preventDefault();try{await addDoc(collection(db,"forums"),{name:$("forumName").value.trim(),description:$("forumDescription").value.trim(),active:true,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});e.currentTarget.reset();say("status","تمت إضافة المنتدى.");await loadModeration()}catch(x){say("status","تعذر إضافة المنتدى: "+(x.code||x.message))}});
+
 onAuthStateChanged(auth,async u=>{actor=u||null;actorRole="";$("workPanel").hidden=true;$("loginPanel").hidden=!u;if(!u){say("status","سجّل الدخول للمتابعة.");return}
  try{actorRole=await identify(u);if(!["general_manager","administrator"].includes(actorRole)){await signOut(auth);say("status","هذه الصفحة متاحة للمدير العام والإداري فقط.");return}
  $("workPanel").hidden=false;$("loginPanel").hidden=true;$("rolePanel").hidden=actorRole!=="general_manager";$("who").textContent=actorRole==="general_manager"?"مرحباً بالمدير العام":"مرحباً بالإداري";await load();say("status","تم التحقق من صلاحياتك.");
