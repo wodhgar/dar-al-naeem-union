@@ -88,7 +88,7 @@ service cloud.firestore {
 
     match /staffRoles/{uid} {
       allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow list: if isAdmin();
+      allow list: if isAdmin() || isStaffAdmin();
       allow create, update: if isAdmin()
         && !exists(/databases/$(database)/documents/admins/$(uid))
         && request.resource.data.keys().hasOnly(["uid","displayName","role","active","updatedAt","updatedBy"])
