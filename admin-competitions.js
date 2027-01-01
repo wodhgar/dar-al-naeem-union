@@ -6,7 +6,7 @@ const app=getApps().length?getApps()[0]:initializeApp(config),auth=getAuth(app),
 function status(id,msg){$(id).textContent=msg}
 function endDate(id){const v=$(id).value;return v?Timestamp.fromDate(new Date(v+"T23:59:59")):null}
 function makeButton(label,style,fn){const b=document.createElement("button");b.type="button";b.textContent=label;if(style)b.className=style;b.onclick=fn;return b}
-function makeCard(title,body,buttons){const a=document.createElement("article");a.className="post";const h=document.createElement("h3");h.textContent=title;const p=document.createElement("p");p.textContent=body;const row=document.createElement("div");row.className="actions";buttons.forEach(b=>row.append(b));a.append(h,p,row);return a}
+function makeCard(title,body,buttons){const a=document.createElement("article");a.className="post";const h=document.createElement("h3");h.textContent=title;const p=document.createElement("p");p.textContent=body;p.style.whiteSpace="pre-line";const row=document.createElement("div");row.className="actions";buttons.forEach(b=>row.append(b));a.append(h,p,row);return a}
 async function refresh(){
  const [polls,contests,submissions,ideas]=await Promise.all([getDocs(collection(db,"polls")),getDocs(collection(db,"contests")),getDocs(query(collection(db,"contestSubmissions"),where("status","==","pending"))),getDocs(query(collection(db,"communityIdeas"),where("status","==","pending")))]);
  const targets=["adminPollList","adminContestList","adminSubmissionList","adminIdeaList"];targets.forEach(id=>$(id).replaceChildren());
