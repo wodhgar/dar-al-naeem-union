@@ -20,6 +20,29 @@ onAuthStateChanged(auth,async user=>{if(!user){role="";$("authState").textConten
  $("loginForm").hidden=true;$("logout").hidden=false;$("authState").textContent="تم تسجيل الدخول: "+(user.email||user.uid);$("topicForm").hidden=false;$("migrateBtn").hidden=false;
  try{const sr=await getDoc(doc(db,"staffRoles",user.uid));role=sr.exists()&&sr.data().active?sr.data().role:"";}catch(_){role=""}
 });
-$("migrateBtn").addEventListener("click",async()=>{if(!auth.currentUser)return;let old=[];try{old=JSON.parse(localStorage.getItem("darAlNaeemTopics")||"[]")}catch(_){old=[]}if(!Array.isArray(old)||!old.length){say("actionStatus","لا توجد مواضيع قديمة في هذا الجهاز.");return}const btn=$("migrateBtn");btn.disabled=true;let moved=0;try{for(const t of old){if(String(t.forumId)!==String(forumId))continue;const ref=await addDoc(collection(db,"forumTopics"),{forumId,uid:auth.currentUser.uid,author:String(t.author||auth.currentUser.email||"عضو"),title:String(t.title||"موضوع قديم").slice(0,160),body:String(t.content||"").slice(0,10000),status:"published",createdAt:serverTimestamp(),migratedFromLocal:true});for(const reply of (Array.isArray(t.replies)?t.replies:[])){const body=String(reply.content||"").slice(0,4000);if(body.length>=2)await addDoc(collection(db,"forumReplies"),{topicId:ref.id,uid:auth.currentUser.uid,author:String(reply.author||"عضو"),body,status:"published",createdAt:serverTimestamp(),migratedFromLocal:true})}moved++}say("actionStatus","تم استيراد "+moved+" موضوعاً من هذا الجهاز. لم نحذف النسخة المحلية.");await loadTopics()}catch(x){say("actionStatus","توقف الاستيراد بعد "+moved+" موضوعاً: "+(x.code||x.message))}finally{btn.disabled=false}});
+$("migrateBtn").addEventListener("click",async()=>{
+ if(!auth.currentUser)return;
+ let old=[],migrated=[];
+ try{old=JSON.parse(localStorage.getItem("darAlNaeemTopics")||"[]");migrated=JSON.parse(localStorage.getItem("darAlNaeemMigratedTopicIds")||"[]")}catch(_){old=[];migrated=[]}
+ if(!Array.isArray(old)||!old.length){say("actionStatus","لا توجد مواضيع قديمة في هذا الجهاز.");return}
+ const done=new Set(Array.isArray(migrated)?migrated:[]),btn=$("migrateBtn");btn.disabled=true;let moved=0,skipped=0;
+ try{
+  for(let i=0;i<old.length;i++){
+   const t=old[i],key=String(t.id||i);
+   if(String(t.forumId)!==String(forumId)||done.has(key))continue;
+   const title=String(t.title||"موضوع قديم").trim().slice(0,160),body=String(t.content||"").trim().slice(0,10000);
+   if(title.length<3||body.length<3){skipped++;continue}
+   const ref=await addDoc(collection(db,"forumTopics"),{forumId,uid:auth.currentUser.uid,author:String(t.author||auth.currentUser.email||"عضو"),title,body,status:"published",createdAt:serverTimestamp(),migratedFromLocal:true});
+   done.add(key);localStorage.setItem("darAlNaeemMigratedTopicIds",JSON.stringify([...done]));
+   for(const reply of (Array.isArray(t.replies)?t.replies:[])){
+    const replyBody=String(reply.content||"").trim().slice(0,4000);
+    if(replyBody.length>=2)await addDoc(collection(db,"forumReplies"),{topicId:ref.id,uid:auth.currentUser.uid,author:String(reply.author||"عضو"),body:replyBody,status:"published",createdAt:serverTimestamp(),migratedFromLocal:true});
+   }
+   moved++;
+  }
+  say("actionStatus","تم استيراد "+moved+" موضوعاً. تم تجاوز "+skipped+" موضوعات ناقصة، ولن تتكرر المواضيع المستوردة عند إعادة المحاولة.");await loadTopics();
+ }catch(x){say("actionStatus","توقف الاستيراد بعد "+moved+" موضوعاً: "+(x.code||x.message))}
+ finally{btn.disabled=false}
+});
 try{if(!forumId)throw Error("لم يتم تحديد المنتدى.");await loadForum()}catch(e){say("forumName","تعذر فتح المنتدى");say("actionStatus",e.message);$("topics").textContent="تحقق من رابط المنتدى أو تواصل مع الإدارة."}
 </script></body></html>
