@@ -22,7 +22,26 @@ button.secondary{background:#eaf5ee;color:var(--d);border:1px solid var(--line)}
 .post h3{margin:0;color:var(--d)}.post-meta{font-size:12px;color:var(--muted);margin:5px 0 10px}\n.admin-fold{border:1px solid var(--line);border-radius:10px;background:#fbfdfb;margin:12px 0;overflow:hidden}.admin-fold>summary{cursor:pointer;list-style:none;padding:13px 15px;background:#eaf5ee;color:var(--d);font-weight:800}.admin-fold>summary::-webkit-details-marker{display:none}.admin-fold>summary::before{content:"＋";display:inline-block;margin-left:9px;color:var(--g)}.admin-fold[open]>summary::before{content:"－"}.fold-content{padding:8px 12px}.result-card{border-right:4px solid var(--gold)}.sections-fold{border:2px solid #b78a32;background:#fffdf7;margin-top:14px}.sections-fold>summary{background:linear-gradient(100deg,#76520d,#c18c25);color:#fff;padding:15px 17px}.sections-fold>summary::before{color:#fff}.sections-fold .fold-content{background:#fffdf7;padding:12px}.sections-fold .post{border-right:4px solid #c18c25;box-shadow:0 3px 10px #76520d0d}.post p{line-height:1.9;margin:10px 0;overflow-wrap:anywhere}
 .pill{display:inline-block;padding:2px 9px;border-radius:20px;background:#eaf5ee;color:var(--d);font-size:12px;font-weight:700;margin-left:5px}
 .admin-center-link{margin-bottom:10px}.admin-center-link a{display:inline-block;text-decoration:none;color:var(--d);background:#edf5ef;border:1px solid var(--line);padding:6px 12px;border-radius:8px;font-size:13px;font-weight:800}.hidden{display:none!important}.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.site-link{display:inline-block;background:var(--gold);color:var(--deep);padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:800}.site-link:hover{background:#fff;color:var(--green)}
-@media(max-width:650px){.grid{grid-template-columns:1fr}.card{padding:15px}}
+/* بطاقات نتائج التصويت والمشاركات */
+.engagement-card{display:flex;flex-direction:column;gap:10px;padding:16px;margin:12px 0;border:1px solid #d8e5dc;border-radius:12px;background:#fff;box-shadow:0 3px 12px #0d5c280b;min-width:0}
+.engagement-card h3{font-size:17px;line-height:1.6;overflow-wrap:anywhere}
+.engagement-body{margin:0;padding:12px;background:#f5f8f5;border-radius:9px;line-height:1.9;overflow-wrap:anywhere;white-space:pre-wrap}
+.engagement-meta{color:var(--muted);font-size:13px;font-weight:700}
+.engagement-actions{margin-top:2px;display:flex;gap:9px;flex-wrap:wrap}
+.engagement-actions button{min-width:110px}
+.poll-result-options{display:grid;gap:13px}
+.poll-result-option{padding:10px 12px;border:1px solid #e2ebe4;border-radius:9px;background:#fbfdfb;min-width:0}
+.poll-result-label{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.poll-result-label strong{overflow-wrap:anywhere}
+.poll-result-label span{font-size:13px;color:var(--d);font-weight:800;white-space:nowrap}
+.poll-result-track{height:10px;background:#e7eee8;border-radius:20px;overflow:hidden}
+.poll-result-bar{height:100%;background:linear-gradient(90deg,#0d5c28,#d8ad55);border-radius:20px;min-width:0}
+@media(max-width:650px){
+ .engagement-card{padding:12px;margin:10px 0;gap:9px}
+ .engagement-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+ .engagement-actions button{min-width:0;width:100%;padding:9px 6px;font-size:13px}
+ .poll-result-label{display:grid;gap:3px}
+}
 </style></head>
 <body>
 <header><div><h1>اتحاد دار النعيم للتنمية | الإدارة</h1><p>قرية دار النعيم - شرق سنار</p></div><div class="top-actions"><a class="site-link" href="index.html">🏠 عرض الموقع الرئيسي</a><button id="logoutBtn" class="secondary hidden" type="button">خروج</button></div></header>
