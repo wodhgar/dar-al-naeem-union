@@ -1,0 +1,57 @@
+/* الهوية البصرية الموحدة لعناوين صفحات اتحاد دار النعيم */
+:root{
+  --union-green:#0d5c28;
+  --union-deep:#062e13;
+  --union-gold:#d8ad55;
+  --union-glass:rgba(234,245,238,.88);
+  --union-glass-border:rgba(216,173,85,.58);
+}
+main h2:not(.hero h2):not(.welcome h2),
+main h3,
+.section-title,
+.projects-title,.news-title,.forums-title,
+.card h2,.panel h2,.panel h3,
+.module h3,.post h3,.entry h3,
+.section-list>summary,
+.admin-fold>summary{
+  position:relative;
+  isolation:isolate;
+  color:var(--union-deep);
+  font-weight:800;
+  text-shadow:0 1px 0 rgba(255,255,255,.8),0 2px 8px rgba(6,46,19,.10);
+  background:linear-gradient(112deg,rgba(13,92,40,.13),rgba(255,255,255,.94) 48%,rgba(216,173,85,.20));
+  border:1px solid var(--union-glass-border);
+  border-right:5px solid var(--union-gold);
+  border-radius:10px;
+  padding:10px 15px;
+  box-shadow:0 5px 16px rgba(9,66,28,.08),inset 0 1px 0 rgba(255,255,255,.95);
+  overflow:hidden;
+}
+main h2:not(.hero h2):not(.welcome h2)::after,
+main h3::after,
+.section-title::after,
+.projects-title::after,.news-title::after,.forums-title::after,
+.card h2::after,.panel h2::after,.panel h3::after,
+.module h3::after,.post h3::after,.entry h3::after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  top:-60%;
+  left:-35%;
+  width:24%;
+  height:220%;
+  transform:rotate(25deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.72),transparent);
+  pointer-events:none;
+}
+main h2:not(.hero h2):not(.welcome h2),
+.card h2,.panel h2{font-size:clamp(18px,2.4vw,23px);line-height:1.65;margin:0 0 15px}
+main h3,.panel h3,.module h3,.post h3,.entry h3{font-size:clamp(16px,2vw,19px);line-height:1.65;margin:0 0 12px}
+.hero h2,.welcome h2{background:transparent!important;border:0!important;box-shadow:none!important;text-shadow:none!important;padding:0!important}
+.section-list>summary,.admin-fold>summary{color:#fff;background:linear-gradient(115deg,#073b1a,#0d5c28 65%,#98701f);border-color:rgba(216,173,85,.9);border-right-width:5px;text-shadow:0 1px 3px rgba(0,0,0,.25)}
+.section-list>summary::after,.admin-fold>summary::before{color:#ffe5a5}
+@media(max-width:650px){
+ main h2:not(.hero h2):not(.welcome h2),main h3,.section-title,
+ .projects-title,.news-title,.forums-title,.card h2,.panel h2,.panel h3,
+ .module h3,.post h3,.entry h3{padding:9px 11px;border-right-width:4px;margin-bottom:11px}
+}
