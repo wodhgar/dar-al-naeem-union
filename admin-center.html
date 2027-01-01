@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#082f16">
+<title>مركز قيادة الاتحاد | اتحاد دار النعيم للتنمية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--green:#0d5c28;--deep:#082f16;--gold:#d8ad55;--bg:#f2f6f2;--ink:#203328;--muted:#718075;--line:#dce6dd;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif;line-height:1.75}
+button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(145deg,#082f16,#0d5c28)}
+.login-card{width:min(440px,100%);background:#fff;border-radius:20px;padding:28px;box-shadow:0 20px 70px #0003;border-top:5px solid var(--gold)}
+.brand-mark{width:54px;height:54px;border-radius:16px;background:#eaf4ec;color:var(--green);display:grid;place-items:center;font-size:27px;margin-bottom:12px}
+h1,h2,h3,p{margin-top:0}h1{font-size:24px;line-height:1.5;margin-bottom:4px}.muted{color:var(--muted);font-size:13px}
+label{display:block;font-weight:700;margin:12px 0 5px}input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px}
+.btn{border:0;border-radius:10px;padding:11px 17px;background:var(--green);color:#fff;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{filter:brightness(1.08)}.btn.light{background:#edf5ef;color:var(--deep);border:1px solid var(--line)}.btn.gold{background:var(--gold);color:#33250a}
+.status{margin-top:13px;padding:10px 12px;background:#fff8e8;border-right:4px solid var(--gold);border-radius:8px;font-size:13px}
+.app{min-height:100vh}.sidebar{position:fixed;inset:0 0 0 auto;width:258px;background:var(--deep);color:#fff;padding:22px 16px;z-index:5;display:flex;flex-direction:column}
+.brand{padding:5px 10px 22px;border-bottom:1px solid #ffffff20}.brand strong{display:block;font-size:17px}.brand small{color:#d9e8dc}
+.nav-label{font-size:11px;color:#b8cbbd;font-weight:800;margin:22px 10px 8px}
+.nav a{display:flex;align-items:center;gap:11px;color:#e8f1e9;text-decoration:none;padding:11px 12px;border-radius:10px;margin:3px 0;font-size:13px;font-weight:700}
+.nav a:hover,.nav a.active{background:#ffffff18;color:#f5d88d}.nav .ico{width:23px;text-align:center;font-size:17px}
+.sidebar-foot{margin-top:auto;border-top:1px solid #ffffff20;padding-top:15px;color:#c4d5c7;font-size:11px}
+.main{margin-right:258px;min-height:100vh}.topbar{height:70px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:3}
+.topbar-title{font-weight:800;color:var(--deep)}.top-actions{display:flex;gap:8px;align-items:center}
+.content{width:min(1220px,100%);padding:28px 30px 55px;margin:auto}
+.welcome{background:linear-gradient(115deg,#082f16,#0d5c28 70%,#247440);color:#fff;border-radius:18px;padding:25px 27px;border-bottom:4px solid var(--gold);position:relative;overflow:hidden}
+.welcome:after{content:"";position:absolute;width:220px;height:220px;border:1px solid #ffffff22;border-radius:50%;left:-55px;top:-120px;box-shadow:0 0 0 25px #ffffff08,0 0 0 52px #ffffff06}
+.welcome h2{font-size:24px;margin:0 0 5px;position:relative;z-index:1}.welcome p{margin:0;color:#e0eee3;font-size:13px;position:relative;z-index:1}
+.section-title{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:27px 0 12px}.section-title h2{font-size:18px;color:var(--deep);margin:0}.section-title p{font-size:12px;color:var(--muted);margin:0}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.metric{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;min-height:130px;box-shadow:0 4px 16px #102f1808}
+.metric-head{display:flex;justify-content:space-between;align-items:center}.metric-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#edf5ef;font-size:19px}
+.metric strong{display:block;font-size:28px;line-height:1.35;color:var(--deep);margin-top:9px}.metric span{font-size:12px;color:var(--muted);font-weight:700}
+.modules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.module{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px;display:flex;flex-direction:column;min-height:174px;box-shadow:0 4px 16px #102f1808}
+.module .module-icon{font-size:23px;width:44px;height:44px;border-radius:13px;background:#edf5ef;display:grid;place-items:center;margin-bottom:10px}
+.module h3{font-size:15px;color:var(--deep);margin:0 0 4px}.module p{font-size:12px;color:var(--muted);margin:0 0 13px;flex:1}.module a{align-self:flex-start;font-size:12px;font-weight:800;color:var(--green);text-decoration:none}
+.module a:hover{text-decoration:underline}.notice{padding:15px 17px;border:1px solid #ead9ad;background:#fffaf0;border-radius:12px;color:#59451b;font-size:12px;margin-top:20px}
+.mobile-menu{display:none}
+@media(max-width:1050px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.modules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.sidebar{width: min(290px,84vw);transform:translateX(105%);transition:transform .22s ease;box-shadow:-12px 0 35px #0002}.sidebar.open{transform:translateX(0)}.main{margin-right:0}.topbar{height:62px;padding:0 15px}.content{padding:18px 14px 40px}.mobile-menu{display:inline-flex}.welcome{padding:21px 18px}.welcome h2{font-size:20px}.modules{grid-template-columns:1fr}.metric{min-height:115px}.sidebar-backdrop{display:none;position:fixed;inset:0;background:#0007;z-index:4}.sidebar-backdrop.show{display:block}}
+@media(max-width:390px){.metrics{gap:8px}.metric{padding:12px}.metric strong{font-size:23px}.top-actions .btn{padding:8px 10px;font-size:11px}}
+</style>
+</head>
+<body>
+<section id="loginView" class="login-wrap">
+ <div class="login-card">
+  <div class="brand-mark">🏛️</div>
+  <h1>مركز قيادة الاتحاد</h1>
+  <p class="muted">اتحاد دار النعيم للتنمية · قرية دار النعيم - شرق سنار</p>
+  <form id="loginForm">
+   <label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required>
+   <label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required>
+   <button class="btn" style="width:100%;margin-top:18px" type="submit">دخول إلى مركز القيادة</button>
+  </form>
+  <div id="loginStatus" class="status" role="status">يرجى تسجيل الدخول بحساب مدير معتمد.</div>
+ </div>
+</section>
+<div id="appView" class="app" hidden>
+ <aside id="sidebar" class="sidebar">
+  <div class="brand"><strong>اتحاد دار النعيم</strong><small>مركز القيادة والتحكم</small></div>
+  <nav class="nav" aria-label="أقسام الإدارة">
+   <div class="nav-label">الرئيسية</div>
+   <a class="active" href="#overview"><span class="ico">▦</span>مركز القيادة</a>
+   <div class="nav-label">الإدارة والتشغيل</div>
+   <a href="admin.html"><span class="ico">📰</span>المحتوى والمنشورات</a>
+   <a href="admin.html#engagement"><span class="ico">🏆</span>المسابقات والاستطلاعات</a>
+   <a href="room-access-admin.html"><span class="ico">🛡️</span>الأعضاء والشارات والصلاحيات</a>
+   <a href="suggestions.html"><span class="ico">🤝</span>بوابة المشاركة المجتمعية</a>
+   <a href="rooms.html"><span class="ico">💬</span>الغرف والمنتديات</a>
+   <div class="nav-label">الموقع</div>
+   <a href="index.html"><span class="ico">🌐</span>عرض الموقع الرئيسي</a>
+  </nav>
+  <div class="sidebar-foot">معاً من أجل الوحدة والتعاون والتنمية</div>
+ </aside>
+ <div id="backdrop" class="sidebar-backdrop"></div>
+ <div class="main">
+  <header class="topbar">
+   <div style="display:flex;align-items:center;gap:12px"><button id="menuBtn" class="btn light mobile-menu" type="button" aria-label="فتح القائمة">☰</button><span class="topbar-title">لوحة القيادة الرئيسية</span></div>
+   <div class="top-actions"><span id="adminLabel" class="muted"></span><button id="logoutBtn" class="btn light" type="button">خروج</button></div>
+  </header>
+  <main class="content" id="overview">
+   <section class="welcome"><h2>مرحباً بك في مركز قيادة اتحاد دار النعيم</h2><p>من هنا تتابع أعمال الاتحاد وتصل إلى أدوات الإدارة في مكان واحد.</p></section>
+   <div class="section-title"><h2>مؤشرات العمل</h2><p id="updatedAt">جارٍ قراءة البيانات من Firebase...</p></div>
+   <section class="metrics" aria-live="polite">
+    <article class="metric"><div class="metric-head"><span>منشورات الموقع</span><span class="metric-icon">📰</span></div><strong id="postsCount">—</strong><span>إجمالي المنشورات والمسودات</span></article>
+    <article class="metric"><div class="metric-head"><span>استطلاعات الرأي</span><span class="metric-icon">📊</span></div><strong id="pollsCount">—</strong><span>إجمالي الاستطلاعات</span></article>
+    <article class="metric"><div class="metric-head"><span>المسابقات</span><span class="metric-icon">🏅</span></div><strong id="contestsCount">—</strong><span>إجمالي المسابقات</span></article>
+    <article class="metric"><div class="metric-head"><span>صلاحيات الغرف</span><span class="metric-icon">🛡️</span></div><strong id="roomsCount">—</strong><span>سجلات الشارات المسجلة</span></article>
+   </section>
+   <div class="section-title"><h2>أقسام مركز القيادة</h2><p>الوصول إلى أدوات الإدارة الحالية</p></div>
+   <section class="modules">
+    <article class="module"><div class="module-icon">📰</div><h3>إدارة المحتوى والمنشورات</h3><p>إنشاء الأخبار والإعلانات، إدارة منشورات الأقسام، المسودات، التعليقات والصور.</p><a href="admin.html">فتح إدارة المحتوى ←</a></article>
+    <article class="module"><div class="module-icon">🏆</div><h3>المسابقات والاستطلاعات</h3><p>نشر المسابقات والاستطلاعات، متابعة التصويت والنتائج والمشاركات وأفكار المجتمع.</p><a href="admin.html#engagement">فتح إدارة التفاعل ←</a></article>
+    <article class="module"><div class="module-icon">🛡️</div><h3>العضوية والشارات والصلاحيات</h3><p>إدارة شارات الأعضاء والمكتب التنفيذي ومجلس الشيوخ والإشراف وصلاحيات الغرف.</p><a href="room-access-admin.html">فتح إدارة الصلاحيات ←</a></article>
+    <article class="module"><div class="module-icon">🤝</div><h3>المشاركة المجتمعية</h3><p>بوابة استقبال المقترحات والشكاوى والمبادرات من أبناء دار النعيم.</p><a href="suggestions.html">فتح بوابة المشاركة ←</a></article>
+    <article class="module"><div class="module-icon">💬</div><h3>الغرف والمنتديات</h3><p>الوصول إلى مساحات الحوار والتواصل الخاصة بأبناء الاتحاد.</p><a href="rooms.html">فتح الغرف ←</a></article>
+    <article class="module"><div class="module-icon">🌐</div><h3>الموقع العام</h3><p>معاينة الموقع كما يراه الزوار ومراجعة الصفحات المنشورة.</p><a href="index.html">عرض الموقع ←</a></article>
+   </section>
+   <div class="notice"><strong>تنبيه إداري:</strong> هذه الواجهة هي المدخل الموحد لمركز القيادة. أدوات النشر والصلاحيات الحالية تبقى في صفحاتها التشغيلية إلى أن ننقلها ونختبرها تدريجياً. الأرقام أعلاه تُقرأ مباشرة من Firebase، وأي تعذر في القراءة سيظهر بوضوح دون عرض أرقام افتراضية.</div>
+  </main>
+ </div>
+</div>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import{getFirestore,doc,getDoc,collection,getDocs}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyChjppk7sRQ6-43aMPM5OwQjoz5Fno8lCE",authDomain:"dar-al-naeem-union.firebaseapp.com",projectId:"dar-al-naeem-union",storageBucket:"dar-al-naeem-union.firebasestorage.app",messagingSenderId:"65313770148",appId:"1:65313770148:web:88ea9c89d91b2dada07431",measurementId:"G-3521JBV1JW"};
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+function say(id,msg){$(id).textContent=msg}
+async function countCollection(name,id){try{const s=await getDocs(collection(db,name));say(id,String(s.size))}catch(e){say(id,"غير متاح");console.warn("Dashboard metric unavailable:",name,e.code||e.message)}}
+async function loadDashboard(){await Promise.all([countCollection("posts","postsCount"),countCollection("polls","pollsCount"),countCollection("contests","contestsCount"),countCollection("roomAccess","roomsCount")]);say("updatedAt","آخر تحديث: "+new Date().toLocaleString("ar"))}
+function show(user){$("loginView").hidden=!!user;$("appView").hidden=!user}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();say("loginStatus","جارٍ التحقق من الحساب...");try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(err){say("loginStatus","تعذر تسجيل الدخول: "+(err.code||err.message))}});
+$("logoutBtn").addEventListener("click",()=>signOut(auth));
+onAuthStateChanged(auth,async user=>{if(!user){show(null);return}try{const a=await getDoc(doc(db,"admins",user.uid));if(!a.exists()||a.data().role!=="admin"){say("loginStatus","هذا الحساب غير مخول لإدارة الاتحاد.");await signOut(auth);return}show(user);say("adminLabel",user.email||"مدير النظام");await loadDashboard()}catch(e){show(null);say("loginStatus","تعذر التحقق من صلاحيات المدير: "+(e.code||e.message))}});
+const sidebar=$("sidebar"),backdrop=$("backdrop");function closeMenu(){sidebar.classList.remove("open");backdrop.classList.remove("show")}
+$("menuBtn").addEventListener("click",()=>{sidebar.classList.add("open");backdrop.classList.add("show")});backdrop.addEventListener("click",closeMenu);sidebar.querySelectorAll("a").forEach(a=>a.addEventListener("click",closeMenu));
+</script>
+</body></html>
