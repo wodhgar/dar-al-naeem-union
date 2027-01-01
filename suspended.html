@@ -32,10 +32,8 @@ $("logout").addEventListener("click",async()=>{try{await signOut(auth);location.
 onAuthStateChanged(auth,async user=>{
  if(!user){location.replace("index.html");return}
  try{
-  const admin=await getDoc(doc(db,"admins",user.uid));
-  if(admin.exists()&&admin.data().role==="admin"){location.replace("admin-center.html");return}
   const snap=await getDoc(doc(db,"userBans",user.uid));
-  if(!snap.exists()||snap.data().active!==true||snap.data().scope!=="site"){location.replace("index.html");return}
+  if(!snap.exists()||snap.data().active!==true||!["site","all"].includes(snap.data().scope)){location.replace("index.html");return}
   const reason=String(snap.data().reason||"لم يتم إدراج سبب تفصيلي.");$("reason").textContent="سبب الإيقاف: "+reason;$("reason").hidden=false;
   $("status").textContent="يمكنك تسجيل الخروج الآن. سيظل الإيقاف سارياً حتى ترفعه الإدارة.";
  }catch(e){$("status").textContent="تعذر تحميل تفاصيل الإيقاف. تحقق من اتصال الإنترنت ثم أعد المحاولة."}
