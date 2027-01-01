@@ -2,11 +2,29 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
+    // المدير العام هو الحساب المثبت في admins؛ لا يمكن ترقيته من الواجهة.
     function isAdmin() {
       return signedIn()
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
         && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == "admin";
     }
+    function staffRole() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/staffRoles/$(request.auth.uid))
+        && get(/databases/$(database)/documents/staffRoles/$(request.auth.uid)).data.active == true;
+    }
+    function isSupervisor() {
+      return staffRole()
+        && get(/databases/$(database)/documents/staffRoles/$(request.auth.uid)).data.role == "supervisor";
+    }
+    function isStaffAdmin() {
+      return staffRole()
+        && get(/databases/$(database)/documents/staffRoles/$(request.auth.uid)).data.role == "administrator";
+    }
+    function canPublishPosts() { return isAdmin() || isSupervisor(); }
+    function canDeletePosts() { return isAdmin() || isStaffAdmin(); }
+    function canModerateRoomsAndForums() { return isAdmin() || isStaffAdmin(); }
+    function canManageEngagement() { return isAdmin(); }
     function isSuspended() {
       return signedIn()
         && !isAdmin()
@@ -15,6 +33,13 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/userBans/$(request.auth.uid)).data.scope in ["site","all"];
     }
     function notSuspended() { return !isSuspended(); }
+    function isRoomOrForumBanned() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/userBans/$(request.auth.uid))
+        && get(/databases/$(database)/documents/userBans/$(request.auth.uid)).data.active == true
+        && get(/databases/$(database)/documents/userBans/$(request.auth.uid)).data.scope in ["rooms","forums","all"];
+    }
+    function canParticipate() { return notSuspended() && !isRoomOrForumBanned(); }
     function memberRecord() {
       return signedIn()
         && exists(/databases/$(database)/documents/roomAccess/$(request.auth.uid))
@@ -25,7 +50,7 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/roomAccess/$(request.auth.uid)).data.badge == badge);
     }
     function canEnterRoom(roomId) {
-      return notSuspended() && (isAdmin()
+      return canParticipate() && (isAdmin() || isStaffAdmin()
         || (roomId == "public" && memberRecord()
           && get(/databases/$(database)/documents/roomAccess/$(request.auth.uid)).data.badge in ["member","executive","senate","supervision"])
         || (roomId == "executive" && hasBadge("executive"))
@@ -40,13 +65,31 @@ service cloud.firestore {
     match /userBans/{uid} {
       allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow list: if isAdmin();
-      allow create, update: if isAdmin()
+      allow create, update: if (isAdmin() || (isStaffAdmin()
+          && !exists(/databases/$(database)/documents/staffRoles/$(uid))))
         && !exists(/databases/$(database)/documents/admins/$(uid))
         && request.resource.data.keys().hasOnly(["uid","scope","reason","active","createdAt","createdBy","updatedAt","updatedBy"])
         && request.resource.data.uid == uid
         && request.resource.data.scope in ["site","rooms","forums","all"]
         && request.resource.data.reason is string
         && request.resource.data.reason.size() <= 500
+        && request.resource.data.active is bool;
+      allow delete: if (isAdmin() || (isStaffAdmin()
+          && !exists(/databases/$(database)/documents/staffRoles/$(uid))))
+        && !exists(/databases/$(database)/documents/admins/$(uid));
+    }
+
+    match /staffRoles/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isAdmin()
+        && !exists(/databases/$(database)/documents/admins/$(uid))
+        && request.resource.data.keys().hasOnly(["uid","displayName","role","active","updatedAt","updatedBy"])
+        && request.resource.data.uid == uid
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() >= 2
+        && request.resource.data.displayName.size() <= 80
+        && request.resource.data.role in ["supervisor","administrator"]
         && request.resource.data.active is bool;
       allow delete: if isAdmin() && !exists(/databases/$(database)/documents/admins/$(uid));
     }
@@ -76,7 +119,7 @@ service cloud.firestore {
         && request.resource.data.text.size() >= 1
         && request.resource.data.text.size() <= 2000
         && request.resource.data.createdAt == request.time;
-      allow update, delete: if isAdmin();
+      allow update, delete: if canModerateRoomsAndForums();
     }
 
     match /messages/{messageId} { allow read: if signedIn();
@@ -86,8 +129,9 @@ service cloud.firestore {
       allow write: if false;
     }
     match /posts/{postId} {
-      allow read: if resource.data.status == "published" || isAdmin();
-      allow create, update, delete: if isAdmin();
+      allow read: if resource.data.status == "published" || canPublishPosts() || canDeletePosts();
+      allow create, update: if canPublishPosts();
+      allow delete: if canDeletePosts();
       match /likes/{userId} {
         allow read: if publishedPost(postId) || isAdmin();
         allow create: if signedIn() && notSuspended() && publishedPost(postId) && request.auth.uid == userId
@@ -109,7 +153,7 @@ service cloud.firestore {
     }
     match /polls/{pollId} {
       allow read: if resource.data.status == "active" || isAdmin();
-      allow create, update, delete: if isAdmin();
+      allow create, update, delete: if canManageEngagement();
       match /votes/{userId} {
         allow read: if get(/databases/$(database)/documents/polls/$(pollId)).data.status == "active" || isAdmin();
         allow create: if signedIn() && notSuspended() && request.auth.uid == userId
@@ -125,7 +169,7 @@ service cloud.firestore {
     }
     match /contests/{contestId} {
       allow read: if resource.data.status == "published" || isAdmin();
-      allow create, update, delete: if isAdmin();
+      allow create, update, delete: if canManageEngagement();
     }
     match /contestSubmissions/{submissionId} {
       allow create: if signedIn() && notSuspended()
@@ -137,7 +181,7 @@ service cloud.firestore {
         && request.resource.data.name is string && request.resource.data.name.size() <= 80
         && request.resource.data.answer is string && request.resource.data.answer.size() >= 2 && request.resource.data.answer.size() <= 3000
         && request.resource.data.status == "pending" && request.resource.data.createdAt == request.time;
-      allow read, update, delete: if isAdmin();
+      allow read, update, delete: if canManageEngagement();
     }
     match /communityIdeas/{ideaId} {
       allow create: if signedIn() && notSuspended()
@@ -145,7 +189,46 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.text is string && request.resource.data.text.size() >= 5 && request.resource.data.text.size() <= 1200
         && request.resource.data.status == "pending" && request.resource.data.createdAt == request.time;
-      allow read, update, delete: if isAdmin();
+      allow read, update, delete: if canManageEngagement();
+    }
+
+    match /forums/{forumId} {
+      allow read: if resource.data.active == true || isAdmin() || isStaffAdmin();
+      allow create, update, delete: if canModerateRoomsAndForums();
+    }
+    match /forumTopics/{topicId} {
+      allow read: if resource.data.status == "published" || isAdmin() || isStaffAdmin();
+      allow create: if canParticipate()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.forumId is string
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 3
+        && request.resource.data.title.size() <= 160
+        && request.resource.data.body is string
+        && request.resource.data.body.size() >= 3
+        && request.resource.data.body.size() <= 10000
+        && request.resource.data.status == "published"
+        && exists(/databases/$(database)/documents/forums/$(request.resource.data.forumId))
+        && get(/databases/$(database)/documents/forums/$(request.resource.data.forumId)).data.active == true;
+      allow update, delete: if canModerateRoomsAndForums()
+        || (signedIn() && resource.data.uid == request.auth.uid && notSuspended()
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.forumId == resource.data.forumId);
+    }
+    match /forumReplies/{replyId} {
+      allow read: if resource.data.status == "published" || isAdmin() || isStaffAdmin();
+      allow create: if canParticipate()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.topicId is string
+        && request.resource.data.body is string
+        && request.resource.data.body.size() >= 2
+        && request.resource.data.body.size() <= 4000
+        && request.resource.data.status == "published"
+        && exists(/databases/$(database)/documents/forumTopics/$(request.resource.data.topicId));
+      allow update, delete: if canModerateRoomsAndForums()
+        || (signedIn() && resource.data.uid == request.auth.uid && notSuspended()
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.topicId == resource.data.topicId);
     }
   }
 }
