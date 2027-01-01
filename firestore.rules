@@ -56,12 +56,13 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/roomAccess/$(request.auth.uid)).data.badge == badge);
     }
     function canEnterRoom(roomId) {
-      return notSuspended() && !isRoomBanned() && (isAdmin() || isStaffAdmin()
+      // المدير العام يتجاوز حظر الغرف؛ أما الحظر الشامل فيبقى مستثنى له أصلاً عبر isSuspended.
+      return notSuspended() && (isAdmin() || (!isRoomBanned() && (isStaffAdmin()
         || (roomId == "public" && memberRecord()
           && get(/databases/$(database)/documents/roomAccess/$(request.auth.uid)).data.badge in ["member","executive","senate","supervision"])
         || (roomId == "executive" && hasBadge("executive"))
         || (roomId == "senate" && hasBadge("senate"))
-        || (roomId == "supervision" && hasBadge("supervision")));
+        || (roomId == "supervision" && hasBadge("supervision")))));
     }
     function publishedPost(postId) {
       return exists(/databases/$(database)/documents/posts/$(postId))
@@ -266,7 +267,8 @@ service cloud.firestore {
         && request.resource.data.body.size() >= 2
         && request.resource.data.body.size() <= 4000
         && request.resource.data.status == "published"
-        && exists(/databases/$(database)/documents/forumTopics/$(request.resource.data.topicId));
+        && exists(/databases/$(database)/documents/forumTopics/$(request.resource.data.topicId))
+        && get(/databases/$(database)/documents/forumTopics/$(request.resource.data.topicId)).data.status == "published";
       allow update, delete: if canModerateRoomsAndForums()
         || (signedIn() && resource.data.uid == request.auth.uid && notSuspended()
           && request.resource.data.uid == resource.data.uid
