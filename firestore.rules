@@ -128,7 +128,7 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
     match /contestSubmissions/{submissionId} {
-      allow create: if signedIn()
+      allow create: if signedIn() && notSuspended()
         && request.resource.data.keys().hasOnly(["contestId","contestTitle","uid","name","answer","status","createdAt"])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.contestId is string
@@ -140,7 +140,7 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
     match /communityIdeas/{ideaId} {
-      allow create: if signedIn()
+      allow create: if signedIn() && notSuspended()
         && request.resource.data.keys().hasOnly(["uid","text","status","createdAt"])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.text is string && request.resource.data.text.size() >= 5 && request.resource.data.text.size() <= 1200
