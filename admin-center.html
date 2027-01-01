@@ -118,16 +118,18 @@ const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>docume
 function say(id,msg){$(id).textContent=msg}
 async function countCollection(name,id){try{const s=await getDocs(collection(db,name));say(id,String(s.size))}catch(e){say(id,"غير متاح");console.warn("Dashboard metric unavailable:",name,e.code||e.message)}}
 async function ensureForums(){
- const defaults=[
-  ["general","المنتدى العام","للحوار العام وتبادل الآراء بين أبناء القرية."],
-  ["development","منتدى التنمية والمشروعات","لمناقشة مشروعات التنمية وتطوير الخدمات في دار النعيم."],
-  ["culture","المنتدى الثقافي والتعليمي","لأفكار التعليم والثقافة والقراءة وتنمية المعرفة."],
-  ["social","المنتدى الاجتماعي","للمناسبات والتكافل والقضايا الاجتماعية."],
-  ["sports","المنتدى الرياضي","للرياضة والفرق والبطولات والمواهب."],
-  ["youth","منتدى الشباب والمواهب","لأفكار الشباب والمبادرات والمهارات والمواهب."]
- ];
- const existing=await getDocs(collection(db,"forums")),ids=new Set(existing.docs.map(d=>d.id));
- for(const [id,name,description] of defaults)if(!ids.has(id))await setDoc(doc(db,"forums",id),{name,description,active:true,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+ try{
+  const defaults=[
+   ["general","المنتدى العام","للحوار العام وتبادل الآراء بين أبناء القرية."],
+   ["development","منتدى التنمية والمشروعات","لمناقشة مشروعات التنمية وتطوير الخدمات في دار النعيم."],
+   ["culture","المنتدى الثقافي والتعليمي","لأفكار التعليم والثقافة والقراءة وتنمية المعرفة."],
+   ["social","المنتدى الاجتماعي","للمناسبات والتكافل والقضايا الاجتماعية."],
+   ["sports","المنتدى الرياضي","للرياضة والفرق والبطولات والمواهب."],
+   ["youth","منتدى الشباب والمواهب","لأفكار الشباب والمبادرات والمهارات والمواهب."]
+  ];
+  const existing=await getDocs(collection(db,"forums")),ids=new Set(existing.docs.map(d=>d.id));
+  for(const [id,name,description] of defaults)if(!ids.has(id))await setDoc(doc(db,"forums",id),{name,description,active:true,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+ }catch(e){console.warn("Shared forums initialization will retry after rules are published:",e.code||e.message)}
 }
 async function loadDashboard(){await Promise.all([countCollection("posts","postsCount"),countCollection("polls","pollsCount"),countCollection("contests","contestsCount"),countCollection("roomAccess","roomsCount")]);say("updatedAt","آخر تحديث: "+new Date().toLocaleString("ar"))}
 function show(user){$("loginView").hidden=!!user;$("appView").hidden=!user}
