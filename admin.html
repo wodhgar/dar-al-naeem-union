@@ -93,9 +93,9 @@ const IMAGE_UPLOAD_ENDPOINT="https://dar-al-naeem-image-upload.wodhgar0.workers.
 const $=id=>document.getElementById(id);
 const categories=window.DAR_POST_CATEGORIES.map(c=>c.name);
 categories.forEach(c=>$("filterCategory").add(new Option(c,c)));
-let currentUser=null,allPosts=[];
+let currentUser=null,currentRole="",allPosts=[];
 function showStatus(id,msg,isError=false){const el=$(id);el.textContent=msg;el.style.borderRightColor=isError?"#b33": "var(--gold)";}
-function setSession(user){$("loginCard").classList.toggle("hidden",!!user);$("dashboard").classList.toggle("hidden",!user);$("logoutBtn").classList.toggle("hidden",!user);}
+function setSession(user,role=""){ $("loginCard").classList.toggle("hidden",!!user);$("dashboard").classList.toggle("hidden",!user);$("logoutBtn").classList.toggle("hidden",!user);currentRole=role; }
 function resetForm(){$("postForm").reset();$("postId").value="";$("date").value=new Date().toISOString().slice(0,10);$("status").value="published";$("saveBtn").textContent="حفظ المنشور";$("imagePreview").removeAttribute("src");$("imagePreview").style.display="none";}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function renderPosts(){
@@ -107,6 +107,8 @@ function renderPosts(){
  rows.forEach(p=>{
   const article=document.createElement("article");article.className="post";
   article.innerHTML='<h3>'+esc(p.title||"منشور دون عنوان")+'</h3><div class="post-meta"><span class="pill">'+esc(p.category||"بلا قسم")+'</span><span class="pill">'+(p.status==="published"?"منشور":"مسودة")+'</span> · '+esc(p.date||"دون تاريخ")+'</div>'+(p.summary?'<p>'+esc(p.summary)+'</p>':"")+'<div class="actions"><button type="button" class="secondary edit">تعديل</button><button type="button" class="danger delete">حذف</button></div>';
+  article.querySelector(".edit").hidden=!["general_manager","supervisor"].includes(currentRole);
+  article.querySelector(".delete").hidden=!["general_manager","administrator"].includes(currentRole);
   article.querySelector(".edit").addEventListener("click",()=>editPost(p));
   article.querySelector(".delete").addEventListener("click",()=>removePost(p));
   host.appendChild(article);
@@ -160,12 +162,32 @@ async function moderateComment(ref,status,approve,reject){
 async function removePost(p){if(!confirm('هل تريد حذف المنشور "'+(p.title||"دون عنوان")+'" نهائياً؟'))return;try{await deleteDoc(doc(db,"posts",p.id));await loadPosts();showStatus("formStatus","تم حذف المنشور.");}catch(e){showStatus("formStatus","تعذر الحذف: "+e.message,true);}}
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();showStatus("loginStatus","جارٍ التحقق من بيانات الدخول...");try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);}catch(err){showStatus("loginStatus","تعذر تسجيل الدخول: "+err.message,true);}});
 $("logoutBtn").addEventListener("click",()=>signOut(auth));
+async function resolveAdminRole(user){
+ const staff=await getDoc(doc(db,"staffRoles",user.uid));
+ if(staff.exists()&&staff.data().active===true&&["supervisor","administrator"].includes(staff.data().role))return staff.data().role;
+ const manager=await getDoc(doc(db,"admins",user.uid));
+ return manager.exists()&&manager.data().role==="admin"?"general_manager":"";
+}
 onAuthStateChanged(auth,async user=>{
  currentUser=user||null;
  if(!user){setSession(null);return;}
- try{const adminSnap=await getDoc(doc(db,"admins",user.uid));if(!adminSnap.exists()||adminSnap.data().role!=="admin"){await signOut(auth);setSession(null);showStatus("loginStatus","هذا الحساب غير مسجل كمدير مخوّل.",true);return;}
- setSession(user);resetForm();await loadPosts();await loadPendingComments();
- }catch(err){setSession(null);showStatus("loginStatus","تعذر التحقق من صلاحيات المدير: "+err.message,true);}
+ try{
+  const role=await resolveAdminRole(user);
+  if(!role){await signOut(auth);setSession(null);showStatus("loginStatus","هذا الحساب غير مخول لإدارة المحتوى.",true);return;}
+  setSession(user,role);
+  const canPublish=["general_manager","supervisor"].includes(role);
+  const canDelete=["general_manager","administrator"].includes(role);
+  $("postForm").querySelectorAll("input,select,textarea,button").forEach(el=>{el.disabled=!canPublish;});
+  $("saveBtn").hidden=!canPublish;
+  $("resetBtn").hidden=!canPublish;
+  $("commentsModerationList").closest(".card").hidden=role!=="general_manager";
+  $("engagement").hidden=role!=="general_manager";
+  if(role==="administrator")$("postForm").hidden=true;
+  resetForm();
+  await loadPosts();
+  if(role==="general_manager")await loadPendingComments();
+  showStatus("globalStatus","تم الدخول بصلاحية: "+({general_manager:"المدير العام",supervisor:"المشرف العام",administrator:"الإداري"}[role])+".");
+ }catch(err){setSession(null);showStatus("loginStatus","تعذر التحقق من الصلاحيات: "+err.message,true);}
 });
 $("imageFile").addEventListener("change",()=>{const file=$("imageFile").files[0];if(!file)return;if(!file.type.startsWith("image/")){showStatus("formStatus","الملف المختار ليس صورة. اختر صورة من الاستديو.",true);$("imageFile").value="";return;}if(file.size>5*1024*1024){showStatus("formStatus","حجم الصورة أكبر من 5 ميجابايت. اختر صورة أصغر.",true);$("imageFile").value="";return;}$("imagePreview").src=URL.createObjectURL(file);$("imagePreview").style.display="block";showStatus("formStatus","تم اختيار الصورة. ستُرفع عند حفظ المنشور.");});
 $("postForm").addEventListener("submit",async e=>{
