@@ -8,10 +8,8 @@ if(current!=="suspended.html"){
  onAuthStateChanged(auth,async user=>{
   if(!user)return;
   try{
-   const admin=await getDoc(doc(db,"admins",user.uid));
-   if(admin.exists()&&admin.data().role==="admin")return;
    const ban=await getDoc(doc(db,"userBans",user.uid));
-   if(ban.exists()&&ban.data().active===true&&ban.data().scope==="site"){
+   if(ban.exists()&&ban.data().active===true&&["site","all"].includes(ban.data().scope)){
     location.replace("suspended.html");
    }
   }catch(error){
