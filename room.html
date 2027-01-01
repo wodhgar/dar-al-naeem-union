@@ -29,7 +29,7 @@ onAuthStateChanged(auth,async user=>{
   const staff=staffSnap.exists()&&staffSnap.data().active===true?staffSnap.data():null;
   const data=roomSnap.exists()?roomSnap.data():null;
   let isManager=false;
-  if(!staff&&!data){try{const managerSnap=await getDoc(doc(db,"admins",user.uid));isManager=managerSnap.exists()&&managerSnap.data().role==="admin";}catch(_){isManager=false;}}
+  try{const managerSnap=await getDoc(doc(db,"admins",user.uid));isManager=managerSnap.exists()&&managerSnap.data().role==="admin";}catch(_){isManager=false;}
   const staffAdmin=!!(staff&&staff.role==="administrator");
   const allowed=isManager||staffAdmin||!!(data&&data.active===true&&(required[id]||[]).includes(data.badge));
   if(!names[id]||!allowed){status("لا تملك الشارة أو الصلاحية المطلوبة لدخول هذه الغرفة. راجع إدارة الاتحاد.");$("identity").textContent="الحساب: "+(user.email||user.uid);return}
