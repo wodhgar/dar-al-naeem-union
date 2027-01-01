@@ -25,8 +25,10 @@ onAuthStateChanged(auth,async user=>{
  if(!user){$("identity").textContent="";$("loginForm").hidden=false;$("logout").hidden=true;status("سجّل الدخول بحسابك المعتمد في الاتحاد.");return}
  $("loginForm").hidden=true;$("logout").hidden=false;
  try{
-  const [staffSnap,roomSnap]=await Promise.all([getDoc(doc(db,"staffRoles",user.uid)),getDoc(doc(db,"roomAccess",user.uid))]);
-  const staff=staffSnap.exists()&&staffSnap.data().active===true?staffSnap.data():null;
+  let staffSnap=null;
+  try{staffSnap=await getDoc(doc(db,"staffRoles",user.uid));}catch(_){staffSnap=null;}
+  const roomSnap=await getDoc(doc(db,"roomAccess",user.uid));
+  const staff=staffSnap&&staffSnap.exists()&&staffSnap.data().active===true?staffSnap.data():null;
   const data=roomSnap.exists()?roomSnap.data():null;
   let isManager=false;
   try{const managerSnap=await getDoc(doc(db,"admins",user.uid));isManager=managerSnap.exists()&&managerSnap.data().role==="admin";}catch(_){isManager=false;}
