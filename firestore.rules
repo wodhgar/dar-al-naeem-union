@@ -96,7 +96,8 @@ service cloud.firestore {
           && request.resource.data.optionIndex >= 0
           && request.resource.data.optionIndex < get(/databases/$(database)/documents/polls/$(pollId)).data.options.size()
           && request.resource.data.createdAt == request.time;
-        allow update: if false;\n        allow delete: if isAdmin();
+        allow update: if false;
+        allow delete: if isAdmin();
       }
     }
     match /contests/{contestId} {
