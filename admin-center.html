@@ -159,4 +159,5 @@ onAuthStateChanged(auth,async user=>{
 const sidebar=$("sidebar"),backdrop=$("backdrop");function closeMenu(){sidebar.classList.remove("open");backdrop.classList.remove("show")}
 $("menuBtn").addEventListener("click",()=>{sidebar.classList.add("open");backdrop.classList.add("show")});backdrop.addEventListener("click",closeMenu);sidebar.querySelectorAll("a").forEach(a=>a.addEventListener("click",closeMenu));
 </script>
+<script type="module" src="access-guard.js"></script>
 </body></html>
