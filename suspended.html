@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#082f16"><title>الحساب موقوف | اتحاد دار النعيم للتنمية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#f1f6f2;color:#203328;font-family:Cairo,Tahoma,sans-serif}
+.card{width:min(520px,100%);background:#fff;border:1px solid #d8e5da;border-top:6px solid #b98d34;border-radius:18px;padding:30px;box-shadow:0 12px 40px #082f1614;text-align:center}
+.symbol{width:70px;height:70px;margin:0 auto 15px;border-radius:50%;display:grid;place-items:center;background:#fff2e8;color:#a43b24;font-size:34px}
+h1{color:#8e2e20;font-size:25px;margin:0 0 10px}p{line-height:1.9;margin:8px 0}.reason{margin:18px 0;padding:13px;background:#fff8ed;border-right:4px solid #d8ad55;border-radius:9px;text-align:right;white-space:pre-wrap}
+button{width:100%;border:0;border-radius:10px;padding:12px 18px;background:#0d5c28;color:#fff;font:700 16px Cairo;cursor:pointer;margin-top:14px}
+.status{font-size:13px;color:#64756a;margin-top:12px}
+</style></head><body>
+<main class="card">
+ <div class="symbol" aria-hidden="true">!</div>
+ <h1>الحساب موقوف</h1>
+ <p>نأسف لإبلاغك بأن صلاحية المشاركة في موقع اتحاد دار النعيم للتنمية موقوفة حالياً.</p>
+ <div id="reason" class="reason" hidden></div>
+ <p>يرجى التواصل مع إدارة الاتحاد إذا كنت ترى أن هذا الإيقاف تم بالخطأ.</p>
+ <button id="logout" type="button">تسجيل الخروج</button>
+ <div id="status" class="status" role="status">جارٍ التحقق من حالة الحساب...</div>
+</main>
+<script type="module">
+import{initializeApp,getApps,getApp}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import{getAuth,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import{getFirestore,doc,getDoc}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyChjppk7sRQ6-43aMPM5OwQjoz5Fno8lCE",authDomain:"dar-al-naeem-union.firebaseapp.com",projectId:"dar-al-naeem-union",storageBucket:"dar-al-naeem-union.firebasestorage.app",messagingSenderId:"65313770148",appId:"1:65313770148:web:88ea9c89d91b2dada07431"};
+const app=getApps().length?getApp():initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+$("logout").addEventListener("click",async()=>{try{await signOut(auth);location.replace("index.html")}catch(e){$("status").textContent="تعذر تسجيل الخروج: "+(e.code||e.message)}});
+onAuthStateChanged(auth,async user=>{
+ if(!user){location.replace("index.html");return}
+ try{
+  const admin=await getDoc(doc(db,"admins",user.uid));
+  if(admin.exists()&&admin.data().role==="admin"){location.replace("admin-center.html");return}
+  const snap=await getDoc(doc(db,"userBans",user.uid));
+  if(!snap.exists()||snap.data().active!==true||snap.data().scope!=="site"){location.replace("index.html");return}
+  const reason=String(snap.data().reason||"لم يتم إدراج سبب تفصيلي.");$("reason").textContent="سبب الإيقاف: "+reason;$("reason").hidden=false;
+  $("status").textContent="يمكنك تسجيل الخروج الآن. سيظل الإيقاف سارياً حتى ترفعه الإدارة.";
+ }catch(e){$("status").textContent="تعذر تحميل تفاصيل الإيقاف. تحقق من اتصال الإنترنت ثم أعد المحاولة."}
+});
+</script></body></html>
