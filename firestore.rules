@@ -64,7 +64,7 @@ service cloud.firestore {
 
     match /userBans/{uid} {
       allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow list: if isAdmin();
+      allow list: if isAdmin() || isStaffAdmin();
       allow create, update: if (isAdmin() || (isStaffAdmin()
           && !exists(/databases/$(database)/documents/staffRoles/$(uid))))
         && !exists(/databases/$(database)/documents/admins/$(uid))
