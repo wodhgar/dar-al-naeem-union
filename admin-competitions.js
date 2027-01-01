@@ -7,7 +7,23 @@ const app=getApps().length?getApps()[0]:initializeApp(config),auth=getAuth(app),
 function status(id,msg){$(id).textContent=msg}
 function endDate(id){const v=$(id).value;return v?Timestamp.fromDate(new Date(v+"T23:59:59")):null}
 function makeButton(label,style,fn){const b=document.createElement("button");b.type="button";b.textContent=label;if(style)b.className=style;b.onclick=fn;return b}
-function makeCard(title,body,buttons=[]){const a=document.createElement("article");a.className="post";const h=document.createElement("h3");h.textContent=title;const p=document.createElement("p");p.textContent=body;p.style.whiteSpace="pre-line";p.style.overflowWrap="anywhere";const row=document.createElement("div");row.className="actions";buttons.forEach(b=>row.append(b));a.append(h,p);if(buttons.length)a.append(row);return a}
+function makeCard(title,body,buttons=[]){const a=document.createElement("article");a.className="post engagement-card";const h=document.createElement("h3");h.className="engagement-title";h.textContent=title;const p=document.createElement("p");p.className="engagement-body";p.textContent=body;p.style.whiteSpace="pre-line";p.style.overflowWrap="anywhere";const row=document.createElement("div");row.className="actions engagement-actions";buttons.forEach(b=>row.append(b));a.append(h,p);if(buttons.length)a.append(row);return a}
+function makePollResultCard(title,total,options,counts){
+ const a=document.createElement("article");a.className="post engagement-card poll-result-card";
+ const h=document.createElement("h3");h.className="engagement-title";h.textContent=title;
+ const meta=document.createElement("div");meta.className="engagement-meta";meta.textContent="إجمالي الأصوات: "+total;
+ const list=document.createElement("div");list.className="poll-result-options";
+ options.forEach((label,i)=>{const count=counts[i]||0,pct=total?Math.round(count/total*100):0;
+  const item=document.createElement("div");item.className="poll-result-option";
+  const top=document.createElement("div");top.className="poll-result-label";
+  const name=document.createElement("strong");name.textContent=String(label);
+  const value=document.createElement("span");value.textContent=count+" صوت · "+pct+"%";top.append(name,value);
+  const track=document.createElement("div");track.className="poll-result-track";
+  const bar=document.createElement("div");bar.className="poll-result-bar";bar.style.width=pct+"%";track.append(bar);
+  item.append(top,track);list.append(item);
+ });
+ a.append(h,meta,list);return a;
+}
 function clearList(id,message){const el=$(id);el.replaceChildren();if(message)el.textContent=message}
 async function refresh(){
  const [polls,contests,submissions,ideas]=await Promise.all([getDocs(collection(db,"polls")),getDocs(collection(db,"contests")),getDocs(query(collection(db,"contestSubmissions"),where("status","==","pending"))),getDocs(query(collection(db,"communityIdeas"),where("status","==","pending")))]);
@@ -20,7 +36,7 @@ async function refresh(){
   const toggle=makeButton(x.status==="active"?"إغلاق الاستطلاع":"إعادة فتح الاستطلاع","secondary",async()=>{toggle.disabled=true;try{await updateDoc(d.ref,{status:x.status==="active"?"closed":"active"});await refresh()}catch(e){alert("تعذر تغيير حالة الاستطلاع: "+(e.code||e.message));toggle.disabled=false}});
   const del=makeButton("حذف الاستطلاع","danger",async()=>{if(!confirm("سيتم حذف الاستطلاع وجميع أصواته المسجلة نهائياً. هل تريد المتابعة؟"))return;del.disabled=true;try{const votes=await getDocs(collection(db,"polls",d.id,"votes"));for(const v of votes.docs)await deleteDoc(v.ref);await deleteDoc(d.ref);await refresh();alert("تم حذف الاستطلاع وأصواته.");}catch(e){alert("تعذر الحذف: "+(e.code||e.message));del.disabled=false}});
   $("adminPollList").append(makeCard(x.question||"استطلاع دون عنوان","الحالة: "+(x.status==="active"?"نشط":"مغلق")+"\nالخيارات: "+options.join("، "),[toggle,del]));
-  $("adminPollResultsList").append(makeCard(x.question||"استطلاع دون عنوان","إجمالي الأصوات: "+total+"\n"+(lines||"لا توجد خيارات مسجلة.")));
+  $("adminPollResultsList").append(makePollResultCard(x.question||"استطلاع دون عنوان",total,options,counts));
  }
  if(contests.empty)clearList("adminContestList","لا توجد مسابقات.");
  contests.forEach(d=>{const x=d.data(),toggle=makeButton(x.status==="published"?"إيقاف المسابقة":"إعادة نشر المسابقة","secondary",async()=>{toggle.disabled=true;try{await updateDoc(d.ref,{status:x.status==="published"?"closed":"published"});await refresh()}catch(e){alert("تعذر تغيير حالة المسابقة: "+(e.code||e.message));toggle.disabled=false}}),del=makeButton("حذف المسابقة","danger",async()=>{if(!confirm("سيتم حذف المسابقة وجميع المشاركات المرتبطة بها نهائياً. هل تريد المتابعة؟"))return;del.disabled=true;try{const related=await getDocs(query(collection(db,"contestSubmissions"),where("contestId","==",d.id)));for(const s of related.docs)await deleteDoc(s.ref);await deleteDoc(d.ref);await refresh();alert("تم حذف المسابقة ومشاركاتها المرتبطة.");}catch(e){alert("تعذر الحذف: "+(e.code||e.message));del.disabled=false}});$("adminContestList").append(makeCard(x.title||"مسابقة دون عنوان","النوع: "+(x.category||"غير محدد")+"\nالحالة: "+(x.status==="published"?"منشورة":"متوقفة"),[toggle,del]))});
