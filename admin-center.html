@@ -112,11 +112,23 @@ label{display:block;font-weight:700;margin:12px 0 5px}input{width:100%;padding:1
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import{getFirestore,doc,getDoc,collection,getDocs}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import{getFirestore,doc,getDoc,setDoc,collection,getDocs,serverTimestamp}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyChjppk7sRQ6-43aMPM5OwQjoz5Fno8lCE",authDomain:"dar-al-naeem-union.firebaseapp.com",projectId:"dar-al-naeem-union",storageBucket:"dar-al-naeem-union.firebasestorage.app",messagingSenderId:"65313770148",appId:"1:65313770148:web:88ea9c89d91b2dada07431",measurementId:"G-3521JBV1JW"};
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 function say(id,msg){$(id).textContent=msg}
 async function countCollection(name,id){try{const s=await getDocs(collection(db,name));say(id,String(s.size))}catch(e){say(id,"غير متاح");console.warn("Dashboard metric unavailable:",name,e.code||e.message)}}
+async function ensureForums(){
+ const defaults=[
+  ["general","المنتدى العام","للحوار العام وتبادل الآراء بين أبناء القرية."],
+  ["development","منتدى التنمية والمشروعات","لمناقشة مشروعات التنمية وتطوير الخدمات في دار النعيم."],
+  ["culture","المنتدى الثقافي والتعليمي","لأفكار التعليم والثقافة والقراءة وتنمية المعرفة."],
+  ["social","المنتدى الاجتماعي","للمناسبات والتكافل والقضايا الاجتماعية."],
+  ["sports","المنتدى الرياضي","للرياضة والفرق والبطولات والمواهب."],
+  ["youth","منتدى الشباب والمواهب","لأفكار الشباب والمبادرات والمهارات والمواهب."]
+ ];
+ const existing=await getDocs(collection(db,"forums")),ids=new Set(existing.docs.map(d=>d.id));
+ for(const [id,name,description] of defaults)if(!ids.has(id))await setDoc(doc(db,"forums",id),{name,description,active:true,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+}
 async function loadDashboard(){await Promise.all([countCollection("posts","postsCount"),countCollection("polls","pollsCount"),countCollection("contests","contestsCount"),countCollection("roomAccess","roomsCount")]);say("updatedAt","آخر تحديث: "+new Date().toLocaleString("ar"))}
 function show(user){$("loginView").hidden=!!user;$("appView").hidden=!user}
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();say("loginStatus","جارٍ التحقق من الحساب...");try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(err){say("loginStatus","تعذر تسجيل الدخول: "+(err.code||err.message))}});
@@ -139,8 +151,9 @@ onAuthStateChanged(auth,async user=>{
   document.querySelectorAll("[data-staff]").forEach(el=>el.hidden=role==="supervisor");
   if(role==="supervisor"){
     document.querySelectorAll(".metric").forEach((el,i)=>{if(i>0)el.hidden=true});
+    await countCollection("posts","postsCount");
     say("updatedAt","صلاحيات المشرف العام: إدارة المنشورات والأقسام فقط");
-  } else await loadDashboard();
+  } else {if(role==="general_manager")await ensureForums();await loadDashboard();}
  }catch(e){show(null);say("loginStatus","تعذر التحقق من الصلاحيات: "+(e.code||e.message))}
 });
 const sidebar=$("sidebar"),backdrop=$("backdrop");function closeMenu(){sidebar.classList.remove("open");backdrop.classList.remove("show")}
