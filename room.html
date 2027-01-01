@@ -25,14 +25,20 @@ onAuthStateChanged(auth,async user=>{
  if(!user){$("identity").textContent="";$("loginForm").hidden=false;$("logout").hidden=true;status("سجّل الدخول بحسابك المعتمد في الاتحاد.");return}
  $("loginForm").hidden=true;$("logout").hidden=false;
  try{
-  const admin=await getDoc(doc(db,"admins",user.uid));
-  const snap=await getDoc(doc(db,"roomAccess",user.uid));
-  const data=snap.exists()?snap.data():null;
-  const allowed=admin.exists()&&admin.data().role==="admin"||!!(data&&data.active===true&&(required[id]||[]).includes(data.badge));
-  if(!names[id]||!allowed){status("لا تملك الشارة المطلوبة لدخول هذه الغرفة. راجع إدارة الاتحاد.");$("identity").textContent="الحساب: "+(user.email||user.uid);return}
-  profile=data||{displayName:user.email||"مدير الاتحاد",badge:"admin"};
-  const labels={member:"عضو",executive:"المكتب التنفيذي",senate:"مجلس الشيوخ",supervision:"الإشراف",admin:"مدير"};
-  $("identity").innerHTML="مرحباً، "+String(profile.displayName||"عضو")+" <span class='badge'>"+(labels[profile.badge]||"مدير")+"</span>";
+  const [staffSnap,roomSnap]=await Promise.all([getDoc(doc(db,"staffRoles",user.uid)),getDoc(doc(db,"roomAccess",user.uid))]);
+  const staff=staffSnap.exists()&&staffSnap.data().active===true?staffSnap.data():null;
+  const data=roomSnap.exists()?roomSnap.data():null;
+  let isManager=false;
+  if(!staff&&!data){try{const managerSnap=await getDoc(doc(db,"admins",user.uid));isManager=managerSnap.exists()&&managerSnap.data().role==="admin";}catch(_){isManager=false;}}
+  const staffAdmin=!!(staff&&staff.role==="administrator");
+  const allowed=isManager||staffAdmin||!!(data&&data.active===true&&(required[id]||[]).includes(data.badge));
+  if(!names[id]||!allowed){status("لا تملك الشارة أو الصلاحية المطلوبة لدخول هذه الغرفة. راجع إدارة الاتحاد.");$("identity").textContent="الحساب: "+(user.email||user.uid);return}
+  profile=data||{displayName:user.email||"إدارة الاتحاد",badge:isManager?"admin":"administrator"};
+  const labels={member:"عضو",executive:"المكتب التنفيذي",senate:"مجلس الشيوخ",supervision:"الإشراف",admin:"المدير العام",administrator:"إداري"};
+  $("identity").replaceChildren();
+  const welcome=document.createTextNode("مرحباً، "+String(profile.displayName||"عضو")+" ");
+  const badge=document.createElement("span");badge.className="badge";badge.textContent=labels[profile.badge]||"إدارة الاتحاد";
+  $("identity").append(welcome,badge);
   status("تم التحقق من هويتك وصلاحية دخول الغرفة.");startChat();
  }catch(e){status("تعذر التحقق من الصلاحيات: "+(e.code||e.message))}
 });
