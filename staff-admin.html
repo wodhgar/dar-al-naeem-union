@@ -34,7 +34,20 @@ async function identify(u){
  const ar=await getDoc(doc(db,"admins",u.uid));
  return ar.exists()&&ar.data().role==="admin"?"general_manager":"";
 }
+const defaultForums=[
+ {id:"general",name:"المنتدى العام",description:"للحوار العام وتبادل الآراء بين أبناء القرية."},
+ {id:"development",name:"منتدى التنمية والمشروعات",description:"لمناقشة مشروعات التنمية وتطوير الخدمات في دار النعيم."},
+ {id:"culture",name:"المنتدى الثقافي والتعليمي",description:"لأفكار التعليم والثقافة والقراءة وتنمية المعرفة."},
+ {id:"social",name:"المنتدى الاجتماعي",description:"للمناسبات والتكافل والقضايا الاجتماعية."},
+ {id:"sports",name:"المنتدى الرياضي",description:"للرياضة والفرق والبطولات والمواهب."},
+ {id:"youth",name:"منتدى الشباب والمواهب",description:"لأفكار الشباب والمبادرات والمهارات والمواهب."}
+];
 async function load(){
+ if(actorRole==="general_manager"){
+  const existing=await getDocs(collection(db,"forums"));
+  const ids=new Set(existing.docs.map(d=>d.id));
+  for(const forum of defaultForums)if(!ids.has(forum.id))await setDoc(doc(db,"forums",forum.id),{name:forum.name,description:forum.description,active:true,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+ }
  const [roles,bans]=await Promise.all([getDocs(collection(db,"staffRoles")),getDocs(collection(db,"userBans"))]);
  $("rolesList").replaceChildren();roles.forEach(d=>{const x=d.data(),p=document.createElement("p");p.className="entry";p.textContent=(x.displayName||d.id)+" — "+(x.role==="supervisor"?"مشرف عام":"إداري")+" — "+(x.active?"فعال":"غير فعال")+" — UID: "+d.id;$("rolesList").append(p)});
  $("bansList").replaceChildren();if(bans.empty){$("bansList").textContent="لا توجد حسابات موقوفة.";return}
