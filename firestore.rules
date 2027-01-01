@@ -33,13 +33,19 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/userBans/$(request.auth.uid)).data.scope in ["site","all"];
     }
     function notSuspended() { return !isSuspended(); }
-    function isRoomOrForumBanned() {
+    function isRoomBanned() {
       return signedIn()
         && exists(/databases/$(database)/documents/userBans/$(request.auth.uid))
         && get(/databases/$(database)/documents/userBans/$(request.auth.uid)).data.active == true
-        && get(/databases/$(database)/documents/userBans/$(request.auth.uid)).data.scope in ["rooms","forums","all"];
+        && get(/databases/$(database)/documents/userBans/$(request.auth.uid)).data.scope in ["rooms","all"];
     }
-    function canParticipate() { return notSuspended() && !isRoomOrForumBanned(); }
+    function isForumBanned() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/userBans/$(request.auth.uid))
+        && get(/databases/$(database)/documents/userBans/$(request.auth.uid)).data.active == true
+        && get(/databases/$(database)/documents/userBans/$(request.auth.uid)).data.scope in ["forums","all"];
+    }
+    function canEnterForums() { return notSuspended() && !isForumBanned(); }
     function memberRecord() {
       return signedIn()
         && exists(/databases/$(database)/documents/roomAccess/$(request.auth.uid))
@@ -50,7 +56,7 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/roomAccess/$(request.auth.uid)).data.badge == badge);
     }
     function canEnterRoom(roomId) {
-      return canParticipate() && (isAdmin() || isStaffAdmin()
+      return notSuspended() && !isRoomBanned() && (isAdmin() || isStaffAdmin()
         || (roomId == "public" && memberRecord()
           && get(/databases/$(database)/documents/roomAccess/$(request.auth.uid)).data.badge in ["member","executive","senate","supervision"])
         || (roomId == "executive" && hasBadge("executive"))
@@ -193,12 +199,12 @@ service cloud.firestore {
     }
 
     match /forums/{forumId} {
-      allow read: if resource.data.active == true || isAdmin() || isStaffAdmin();
+      allow read: if (resource.data.active == true && canEnterForums()) || isAdmin() || isStaffAdmin();
       allow create, update, delete: if canModerateRoomsAndForums();
     }
     match /forumTopics/{topicId} {
-      allow read: if resource.data.status == "published" || isAdmin() || isStaffAdmin();
-      allow create: if canParticipate()
+      allow read: if (resource.data.status == "published" && canEnterForums()) || isAdmin() || isStaffAdmin();
+      allow create: if canEnterForums()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.forumId is string
         && request.resource.data.title is string
@@ -217,7 +223,7 @@ service cloud.firestore {
     }
     match /forumReplies/{replyId} {
       allow read: if resource.data.status == "published" || isAdmin() || isStaffAdmin();
-      allow create: if canParticipate()
+      allow create: if canEnterForums()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.topicId is string
         && request.resource.data.body is string
