@@ -36,8 +36,8 @@ $("refreshEngagementAdmin").addEventListener("click",()=>refresh().catch(e=>aler
 onAuthStateChanged(auth,async user=>{
  if(!user)return;
  try{
-  const staff=await getDoc(doc(db,"staffRoles",user.uid));
-  if(staff.exists()&&staff.data().active===true)return;
+  let staff=null;try{staff=await getDoc(doc(db,"staffRoles",user.uid));}catch(_){staff=null;}
+  if(staff&&staff.exists()&&staff.data().active===true)return;
   const manager=await getDoc(doc(db,"admins",user.uid));
   if(manager.exists()&&manager.data().role==="admin")await refresh();
  }catch(e){console.error("تعذر تحميل إدارة المسابقات والاستطلاعات:",e)}
