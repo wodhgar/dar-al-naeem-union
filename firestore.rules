@@ -7,6 +7,14 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
         && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == "admin";
     }
+    function isSuspended() {
+      return signedIn()
+        && !isAdmin()
+        && exists(/databases/$(database)/documents/userBans/$(request.auth.uid))
+        && get(/databases/$(database)/documents/userBans/$(request.auth.uid)).data.active == true
+        && get(/databases/$(database)/documents/userBans/$(request.auth.uid)).data.scope == "site";
+    }
+    function notSuspended() { return !isSuspended(); }
     function memberRecord() {
       return signedIn()
         && exists(/databases/$(database)/documents/roomAccess/$(request.auth.uid))
@@ -29,7 +37,7 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/posts/$(postId)).data.status == "published";
     }
 
-    match /roomAccess/{uid} {
+    match /userBans/{uid} {\n      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());\n      allow list: if isAdmin();\n      allow create, update: if isAdmin()\n        && !exists(/databases/$(database)/documents/admins/$(uid))\n        && request.resource.data.keys().hasOnly(["uid","scope","reason","active","createdAt","createdBy","updatedAt","updatedBy"])\n        && request.resource.data.uid == uid\n        && request.resource.data.scope in ["site","rooms","forums","all"]\n        && request.resource.data.reason is string\n        && request.resource.data.reason.size() <= 500\n        && request.resource.data.active is bool;\n      allow delete: if isAdmin() && !exists(/databases/$(database)/documents/admins/$(uid));\n    }\n\n    match /roomAccess/{uid} {
       allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow list: if isAdmin();
       allow create, update, delete: if isAdmin()
@@ -44,7 +52,7 @@ service cloud.firestore {
 
     match /rooms/{roomId}/messages/{messageId} {
       allow read: if canEnterRoom(roomId);
-      allow create: if canEnterRoom(roomId)
+      allow create: if notSuspended() && canEnterRoom(roomId)
         && request.resource.data.keys().hasOnly(["uid","name","text","createdAt"])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.name is string
@@ -67,7 +75,7 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
       match /likes/{userId} {
         allow read: if publishedPost(postId) || isAdmin();
-        allow create: if signedIn() && publishedPost(postId) && request.auth.uid == userId
+        allow create: if signedIn() && notSuspended() && publishedPost(postId) && request.auth.uid == userId
           && request.resource.data.keys().hasOnly(["uid","createdAt"])
           && request.resource.data.uid == request.auth.uid && request.resource.data.createdAt == request.time;
         allow delete: if signedIn() && publishedPost(postId) && request.auth.uid == userId && resource.data.uid == request.auth.uid;
@@ -89,7 +97,7 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
       match /votes/{userId} {
         allow read: if get(/databases/$(database)/documents/polls/$(pollId)).data.status == "active" || isAdmin();
-        allow create: if signedIn() && request.auth.uid == userId
+        allow create: if signedIn() && notSuspended() && request.auth.uid == userId
           && get(/databases/$(database)/documents/polls/$(pollId)).data.status == "active"
           && request.resource.data.keys().hasOnly(["uid","optionIndex","createdAt"])
           && request.resource.data.uid == request.auth.uid && request.resource.data.optionIndex is int
