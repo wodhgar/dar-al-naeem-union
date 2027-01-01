@@ -25,12 +25,12 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/roomAccess/$(request.auth.uid)).data.badge == badge);
     }
     function canEnterRoom(roomId) {
-      return isAdmin()
+      return notSuspended() && (isAdmin()
         || (roomId == "public" && memberRecord()
           && get(/databases/$(database)/documents/roomAccess/$(request.auth.uid)).data.badge in ["member","executive","senate","supervision"])
         || (roomId == "executive" && hasBadge("executive"))
         || (roomId == "senate" && hasBadge("senate"))
-        || (roomId == "supervision" && hasBadge("supervision"));
+        || (roomId == "supervision" && hasBadge("supervision")));
     }
     function publishedPost(postId) {
       return exists(/databases/$(database)/documents/posts/$(postId))
