@@ -57,7 +57,7 @@ async function load(){
  const roles=actorRole==="general_manager"?await getDocs(collection(db,"staffRoles")):null;
  const bans=await getDocs(collection(db,"userBans"));
  $("rolesList").replaceChildren();if(roles)roles.forEach(d=>{const x=d.data(),p=document.createElement("p");p.className="entry";p.textContent=(x.displayName||d.id)+" — "+(x.role==="supervisor"?"مشرف عام":"إداري")+" — "+(x.active?"فعال":"غير فعال")+" — UID: "+d.id;$("rolesList").append(p)});
- $("bansList").replaceChildren();if(bans.empty){$("bansList").textContent="لا توجد حسابات موقوفة.";return}
+ $("bansList").replaceChildren();if(bans.empty){$("bansList").textContent="لا توجد حسابات موقوفة."}
  bans.forEach(d=>{const x=d.data(),p=document.createElement("div");p.className="entry";const title=document.createElement("strong");title.textContent=d.id+" — "+(x.active?"موقوف":"تم رفع الإيقاف");const reason=document.createElement("p");reason.textContent="النطاق: "+(x.scope||"غير محدد")+" · السبب: "+(x.reason||"—");const btn=document.createElement("button");btn.type="button";btn.textContent=x.active?"رفع الإيقاف":"إعادة التفعيل";btn.addEventListener("click",async()=>{btn.disabled=true;try{await updateDoc(d.ref,{active:!x.active,updatedAt:serverTimestamp(),updatedBy:actor.uid});await load()}catch(e){say("banStatus","تعذر تحديث الحالة: "+(e.code||e.message));btn.disabled=false}});p.append(title,reason,btn);$("bansList").append(p)});
  await loadModeration();
 }
