@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d5c28">
+<title>تسجيل الدخول | اتحاد دار النعيم للتنمية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at top left,#e6f1e8,#f6f8f5 55%,#e9f0e9);font-family:Cairo,Tahoma,sans-serif;color:#203126}
+.auth-wrap{width:min(460px,100%)}.brand{text-align:center;margin-bottom:18px}.brand-mark{width:76px;height:76px;margin:auto auto 10px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#062e13,#0d5c28);border:3px solid #d8ad55;color:#ffe5a4;font-size:32px;box-shadow:0 8px 22px #062e1328}.brand h1{font-size:23px;color:#09421c;margin:0}.brand p{margin:4px 0;color:#637469;font-size:14px}
+.card{background:#fff;border:1px solid #d8e5da;border-top:5px solid #d8ad55;border-radius:17px;padding:24px;box-shadow:0 12px 35px #0b3b1a14}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}.tabs button{font:inherit;border:1px solid #d8e5da;background:#f3f8f4;color:#355440;border-radius:9px;padding:10px;font-weight:700;cursor:pointer}.tabs button.active{background:#0d5c28;color:white;border-color:#0d5c28}
+h2{font-size:20px;color:#09421c;margin:0 0 6px}.hint{color:#69786e;font-size:13px;margin:0 0 16px}
+label{display:block;font-size:14px;font-weight:700;color:#304b38;margin:12px 0 5px}input{width:100%;padding:12px;border:1px solid #cbd9ce;border-radius:9px;font:inherit;background:#fff;color:#203126}input:focus{outline:2px solid #d8ad55;border-color:#0d5c28}
+.primary{width:100%;margin-top:18px;padding:12px;border:0;border-radius:9px;background:linear-gradient(100deg,#0d5c28,#09421c);color:white;font:inherit;font-weight:800;cursor:pointer}.primary:disabled{opacity:.6;cursor:wait}.link{border:0;background:none;color:#0d5c28;font:inherit;font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer;margin-top:12px}
+.status{min-height:24px;margin:12px 0 0;font-size:13px;text-align:center;color:#a12620}.status.ok{color:#12612c}.foot{text-align:center;color:#78867c;font-size:12px;margin-top:14px}
+</style>
+</head>
+<body>
+<main class="auth-wrap">
+<header class="brand"><div class="brand-mark">✦</div><h1>اتحاد دار النعيم للتنمية</h1><p>معاً من أجل الوحدة والتعاون والتنمية</p></header>
+<section class="card">
+<div class="tabs"><button id="loginTab" class="active" type="button">تسجيل الدخول</button><button id="registerTab" type="button">إنشاء حساب</button></div>
+<h2 id="formTitle">مرحباً بعودتك</h2><p class="hint" id="formHint">سجّل الدخول للمتابعة إلى موقع الاتحاد.</p>
+<form id="authForm">
+<div id="nameField" hidden><label for="displayName">الاسم الكامل</label><input id="displayName" type="text" autocomplete="name" maxlength="80" placeholder="اكتب اسمك الكامل"></div>
+<label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" required placeholder="name@example.com">
+<label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="ستة أحرف على الأقل">
+<button class="primary" id="submitBtn" type="submit">تسجيل الدخول</button>
+</form>
+<div style="text-align:center"><button class="link" id="resetBtn" type="button">نسيت كلمة المرور؟</button></div>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+</section><p class="foot">تسجيل الدخول وإنشاء الحساب متاحان عبر نظام الاتحاد الآمن.</p>
+</main>
+<script type="module">
+import{initializeApp,getApps,getApp}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,updateProfile,sendPasswordResetEmail}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import{getFirestore,doc,getDoc}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyChjppk7sRQ6-43aMPM5OwQjoz5Fno8lCE",authDomain:"dar-al-naeem-union.firebaseapp.com",projectId:"dar-al-naeem-union",storageBucket:"dar-al-naeem-union.firebasestorage.app",messagingSenderId:"65313770148",appId:"1:65313770148:web:88ea9c89d91b2dada07431"};
+const app=getApps().length?getApp():initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);let mode="login";
+function message(t,ok=false){$("status").textContent=t;$("status").className="status"+(ok?" ok":"");}
+function setMode(next){mode=next;const registering=mode==="register";$("loginTab").classList.toggle("active",!registering);$("registerTab").classList.toggle("active",registering);$("nameField").hidden=!registering;$("formTitle").textContent=registering?"إنشاء حساب جديد":"مرحباً بعودتك";$("formHint").textContent=registering?"أنشئ حسابك للانتقال إلى شروط استخدام الموقع.":"سجّل الدخول للمتابعة إلى موقع الاتحاد.";$("submitBtn").textContent=registering?"إنشاء الحساب":"تسجيل الدخول";$("resetBtn").hidden=registering;$("password").autocomplete=registering?"new-password":"current-password";message("");}
+async function destination(user){try{const ban=await getDoc(doc(db,"userBans",user.uid));if(ban.exists()&&ban.data().active===true&&["site","all"].includes(ban.data().scope)){location.replace("suspended.html");return;}const agreement=await getDoc(doc(db,"userAgreements",user.uid));location.replace(agreement.exists()&&agreement.data().version==="2027-01-02-v1"?"index.html":"terms.html");}catch(e){message("تم تسجيل الدخول، لكن تعذر التحقق من موافقتك. تأكد من نشر قواعد Firestore الجديدة ثم أعد المحاولة.");}}
+onAuthStateChanged(auth,user=>{if(user)destination(user);});
+$("loginTab").addEventListener("click",()=>setMode("login"));$("registerTab").addEventListener("click",()=>setMode("register"));
+$("authForm").addEventListener("submit",async e=>{e.preventDefault();const email=$("email").value.trim(),password=$("password").value;const btn=$("submitBtn");btn.disabled=true;message("جارٍ تنفيذ الطلب...");
+try{let credential;if(mode==="register"){const name=$("displayName").value.trim();if(name.length<2)throw new Error("اكتب الاسم الكامل بصورة صحيحة.");credential=await createUserWithEmailAndPassword(auth,email,password);await updateProfile(credential.user,{displayName:name});location.replace("terms.html");}else{credential=await signInWithEmailAndPassword(auth,email,password);await destination(credential.user);}}
+catch(error){const code=error.code||"";const friendly={"auth/email-already-in-use":"هذا البريد مسجل من قبل. سجّل الدخول بدلاً من إنشاء حساب جديد.","auth/invalid-email":"صيغة البريد الإلكتروني غير صحيحة.","auth/weak-password":"كلمة المرور ضعيفة؛ استخدم ستة أحرف على الأقل.","auth/user-not-found":"لا يوجد حساب بهذا البريد الإلكتروني.","auth/wrong-password":"كلمة المرور غير صحيحة.","auth/invalid-credential":"البريد الإلكتروني أو كلمة المرور غير صحيحة.","auth/too-many-requests":"محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً.","auth/network-request-failed":"تعذر الاتصال بالإنترنت."};message(friendly[code]||error.message||"تعذر إكمال العملية.");}
+finally{btn.disabled=false;}});
+$("resetBtn").addEventListener("click",async()=>{const email=$("email").value.trim();if(!email){message("اكتب بريدك الإلكتروني أولاً.");return;}try{await sendPasswordResetEmail(auth,email);message("أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك.",true);}catch(e){message("تعذر إرسال رابط الاستعادة. تحقق من البريد والاتصال.");}});
+</script>
+</body></html>
