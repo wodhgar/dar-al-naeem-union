@@ -65,10 +65,22 @@ button.secondary{background:#eaf5ee;color:var(--d);border:1px solid var(--line)}
 <form id="contestAdminForm"><h3>إنشاء مسابقة</h3><label for="contestTitle">عنوان المسابقة *</label><input id="contestTitle" maxlength="180" required><label for="contestCategory">نوع المسابقة</label><select id="contestCategory"><option>ثقافية</option><option>تعليمية</option><option>رياضية</option><option>مواهب وإبداع</option><option>مبادرات مجتمعية</option><option>تحديات الشباب</option></select><label for="contestDescription">الشروط والتفاصيل *</label><textarea id="contestDescription" rows="4" required></textarea><label for="contestImage">رابط صورة (اختياري)</label><input id="contestImage" type="url" placeholder="https://..."><label for="contestEnd">آخر موعد للمشاركة</label><input id="contestEnd" type="date"><div class="actions"><button type="submit">نشر المسابقة</button></div><div id="contestAdminStatus" class="status"></div></form>
 </div>
 <div class="actions"><button type="button" class="secondary" id="refreshEngagementAdmin">تحديث بيانات التفاعل</button></div>
-<details class="admin-fold"><summary>استطلاعات الرأي — المنشورات</summary><div class="fold-content" id="adminPollList">جارٍ التحميل...</div></details>
-<details class="admin-fold"><summary>استطلاعات الرأي — النتائج</summary><div class="fold-content" id="adminPollResultsList">جارٍ التحميل...</div></details>
-<details class="admin-fold"><summary>المسابقات — المنشورات</summary><div class="fold-content" id="adminContestList">جارٍ التحميل...</div></details>
-<details class="admin-fold"><summary>المسابقات — النتائج والمشاركات</summary><div class="fold-content" id="adminSubmissionList">جارٍ التحميل...</div></details>
+<details class="admin-fold sections-fold">
+ <summary>المنشورات</summary>
+ <div class="fold-content">
+  <p class="muted">إدارة منشورات استطلاعات الرأي والمسابقات، مع إمكانية الإغلاق أو إعادة الفتح والحذف.</p>
+  <details class="admin-fold"><summary>استطلاعات الرأي</summary><div class="fold-content" id="adminPollList">جارٍ التحميل...</div></details>
+  <details class="admin-fold"><summary>المسابقات</summary><div class="fold-content" id="adminContestList">جارٍ التحميل...</div></details>
+ </div>
+</details>
+<details class="admin-fold sections-fold">
+ <summary>النتائج</summary>
+ <div class="fold-content">
+  <p class="muted">نتائج التصويت ومشاركات المسابقات الواردة.</p>
+  <details class="admin-fold"><summary>نتائج استطلاعات الرأي</summary><div class="fold-content" id="adminPollResultsList">جارٍ التحميل...</div></details>
+  <details class="admin-fold"><summary>مشاركات المسابقات ومراجعتها</summary><div class="fold-content" id="adminSubmissionList">جارٍ التحميل...</div></details>
+ </div>
+</details>
 <details class="admin-fold"><summary>أفكار المجتمع بانتظار المراجعة</summary><div class="fold-content" id="adminIdeaList">جارٍ التحميل...</div></details>
 </div>
 </section>
