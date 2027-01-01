@@ -35,8 +35,8 @@ const cfg={apiKey:"AIzaSyChjppk7sRQ6-43aMPM5OwQjoz5Fno8lCE",authDomain:"dar-al-n
 const app=getApps().length?getApp():initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);let actor=null,actorRole="";
 function say(id,s){$(id).textContent=s}
 async function identify(u){
- const sr=await getDoc(doc(db,"staffRoles",u.uid));
- if(sr.exists()&&sr.data().active===true)return sr.data().role;
+ let sr=null;try{sr=await getDoc(doc(db,"staffRoles",u.uid));}catch(_){sr=null;}
+ if(sr&&sr.exists()&&sr.data().active===true)return sr.data().role;
  const ar=await getDoc(doc(db,"admins",u.uid));
  return ar.exists()&&ar.data().role==="admin"?"general_manager":"";
 }
