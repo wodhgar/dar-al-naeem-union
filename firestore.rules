@@ -103,7 +103,7 @@ service cloud.firestore {
     match /roomAccess/{uid} {
       allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow list: if isAdmin();
-      allow create, update, delete: if isAdmin()
+      allow create, update: if isAdmin()
         && request.resource.data.keys().hasOnly(["uid","displayName","badge","active","updatedAt","updatedBy"])
         && request.resource.data.uid == uid
         && request.resource.data.displayName is string
@@ -111,6 +111,7 @@ service cloud.firestore {
         && request.resource.data.displayName.size() <= 80
         && request.resource.data.badge in ["member","executive","senate","supervision"]
         && request.resource.data.active is bool;
+      allow delete: if isAdmin();
     }
 
     match /rooms/{roomId}/messages/{messageId} {
@@ -204,7 +205,7 @@ service cloud.firestore {
     }
     match /forumTopics/{topicId} {
       allow read: if (resource.data.status == "published" && canEnterForums()) || isAdmin() || isStaffAdmin();
-      allow create: if canEnterForums()
+      allow create: if signedIn() && canEnterForums()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.forumId is string
         && request.resource.data.title is string
@@ -222,8 +223,8 @@ service cloud.firestore {
           && request.resource.data.forumId == resource.data.forumId);
     }
     match /forumReplies/{replyId} {
-      allow read: if resource.data.status == "published" || isAdmin() || isStaffAdmin();
-      allow create: if canEnterForums()
+      allow read: if (resource.data.status == "published" && canEnterForums()) || isAdmin() || isStaffAdmin();
+      allow create: if signedIn() && canEnterForums()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.topicId is string
         && request.resource.data.body is string
