@@ -163,8 +163,8 @@ async function removePost(p){if(!confirm('هل تريد حذف المنشور "'
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();showStatus("loginStatus","جارٍ التحقق من بيانات الدخول...");try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);}catch(err){showStatus("loginStatus","تعذر تسجيل الدخول: "+err.message,true);}});
 $("logoutBtn").addEventListener("click",()=>signOut(auth));
 async function resolveAdminRole(user){
- const staff=await getDoc(doc(db,"staffRoles",user.uid));
- if(staff.exists()&&staff.data().active===true&&["supervisor","administrator"].includes(staff.data().role))return staff.data().role;
+ let staff=null;try{staff=await getDoc(doc(db,"staffRoles",user.uid));}catch(_){staff=null;}
+ if(staff&&staff.exists()&&staff.data().active===true&&["supervisor","administrator"].includes(staff.data().role))return staff.data().role;
  const manager=await getDoc(doc(db,"admins",user.uid));
  return manager.exists()&&manager.data().role==="admin"?"general_manager":"";
 }
