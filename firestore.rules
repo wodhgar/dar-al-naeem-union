@@ -79,7 +79,8 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
-    match /messages/{messageId} { allow read: if signedIn();\n      allow create, update, delete: if signedIn() && notSuspended(); }
+    match /messages/{messageId} { allow read: if signedIn();
+      allow create, update, delete: if signedIn() && notSuspended(); }
     match /admins/{adminId} {
       allow read: if isAdmin();
       allow write: if false;
