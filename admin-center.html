@@ -71,8 +71,9 @@ label{display:block;font-weight:700;margin:12px 0 5px}input{width:100%;padding:1
    <a class="active" href="#overview"><span class="ico">▦</span>مركز القيادة</a>
    <div class="nav-label">الإدارة والتشغيل</div>
    <a href="admin.html"><span class="ico">📰</span>المحتوى والمنشورات</a>
-   <a href="admin.html#engagement"><span class="ico">🏆</span>المسابقات والاستطلاعات</a>
-   <a href="room-access-admin.html"><span class="ico">🛡️</span>الأعضاء والشارات والصلاحيات</a>
+   <a data-manager-only href="admin.html#engagement"><span class="ico">🏆</span>المسابقات والاستطلاعات</a>
+   <a data-manager-only href="room-access-admin.html"><span class="ico">🛡️</span>الأعضاء والشارات وصلاحيات الغرف</a>
+   <a data-staff href="staff-admin.html"><span class="ico">⛔</span>إدارة الطاقم والإيقاف</a>
    <a href="suggestions.html"><span class="ico">🤝</span>بوابة المشاركة المجتمعية</a>
    <a href="rooms.html"><span class="ico">💬</span>الغرف والمنتديات</a>
    <div class="nav-label">الموقع</div>
@@ -98,10 +99,10 @@ label{display:block;font-weight:700;margin:12px 0 5px}input{width:100%;padding:1
    <div class="section-title"><h2>أقسام مركز القيادة</h2><p>الوصول إلى أدوات الإدارة الحالية</p></div>
    <section class="modules">
     <article class="module"><div class="module-icon">📰</div><h3>إدارة المحتوى والمنشورات</h3><p>إنشاء الأخبار والإعلانات، إدارة منشورات الأقسام، المسودات، التعليقات والصور.</p><a href="admin.html">فتح إدارة المحتوى ←</a></article>
-    <article class="module"><div class="module-icon">🏆</div><h3>المسابقات والاستطلاعات</h3><p>نشر المسابقات والاستطلاعات، متابعة التصويت والنتائج والمشاركات وأفكار المجتمع.</p><a href="admin.html#engagement">فتح إدارة التفاعل ←</a></article>
-    <article class="module"><div class="module-icon">🛡️</div><h3>العضوية والشارات والصلاحيات</h3><p>إدارة شارات الأعضاء والمكتب التنفيذي ومجلس الشيوخ والإشراف وصلاحيات الغرف.</p><a href="room-access-admin.html">فتح إدارة الصلاحيات ←</a></article>
-    <article class="module"><div class="module-icon">🤝</div><h3>المشاركة المجتمعية</h3><p>بوابة استقبال المقترحات والشكاوى والمبادرات من أبناء دار النعيم.</p><a href="suggestions.html">فتح بوابة المشاركة ←</a></article>
-    <article class="module"><div class="module-icon">💬</div><h3>الغرف والمنتديات</h3><p>الوصول إلى مساحات الحوار والتواصل الخاصة بأبناء الاتحاد.</p><a href="rooms.html">فتح الغرف ←</a></article>
+    <article class="module" data-manager-only><div class="module-icon">🏆</div><h3>المسابقات والاستطلاعات</h3><p>نشر المسابقات والاستطلاعات، متابعة التصويت والنتائج والمشاركات وأفكار المجتمع.</p><a href="admin.html#engagement">فتح إدارة التفاعل ←</a></article>
+    <article class="module" data-manager-only><div class="module-icon">🛡️</div><h3>العضوية والشارات والصلاحيات</h3><p>إدارة شارات الأعضاء والمكتب التنفيذي ومجلس الشيوخ والإشراف وصلاحيات الغرف.</p><a href="room-access-admin.html">فتح إدارة الصلاحيات ←</a></article>
+    <article class="module" data-manager-only><div class="module-icon">🤝</div><h3>المشاركة المجتمعية</h3><p>بوابة استقبال المقترحات والشكاوى والمبادرات من أبناء دار النعيم.</p><a href="suggestions.html">فتح بوابة المشاركة ←</a></article>
+    <article class="module" data-staff><div class="module-icon">💬</div><h3>الغرف والمنتديات</h3><p>الوصول إلى مساحات الحوار والتواصل الخاصة بأبناء الاتحاد.</p><a href="rooms.html">فتح الغرف ←</a></article>
     <article class="module"><div class="module-icon">🌐</div><h3>الموقع العام</h3><p>معاينة الموقع كما يراه الزوار ومراجعة الصفحات المنشورة.</p><a href="index.html">عرض الموقع ←</a></article>
    </section>
    <div class="notice"><strong>تنبيه إداري:</strong> هذه الواجهة هي المدخل الموحد لمركز القيادة. أدوات النشر والصلاحيات الحالية تبقى في صفحاتها التشغيلية إلى أن ننقلها ونختبرها تدريجياً. الأرقام أعلاه تُقرأ مباشرة من Firebase، وأي تعذر في القراءة سيظهر بوضوح دون عرض أرقام افتراضية.</div>
@@ -120,7 +121,28 @@ async function loadDashboard(){await Promise.all([countCollection("posts","posts
 function show(user){$("loginView").hidden=!!user;$("appView").hidden=!user}
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();say("loginStatus","جارٍ التحقق من الحساب...");try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(err){say("loginStatus","تعذر تسجيل الدخول: "+(err.code||err.message))}});
 $("logoutBtn").addEventListener("click",()=>signOut(auth));
-onAuthStateChanged(auth,async user=>{if(!user){show(null);return}try{const a=await getDoc(doc(db,"admins",user.uid));if(!a.exists()||a.data().role!=="admin"){say("loginStatus","هذا الحساب غير مخول لإدارة الاتحاد.");await signOut(auth);return}show(user);say("adminLabel",user.email||"مدير النظام");await loadDashboard()}catch(e){show(null);say("loginStatus","تعذر التحقق من صلاحيات المدير: "+(e.code||e.message))}});
+async function resolveRole(user){
+ const staff=await getDoc(doc(db,"staffRoles",user.uid));
+ if(staff.exists()&&staff.data().active===true&&["supervisor","administrator"].includes(staff.data().role))return staff.data().role;
+ const manager=await getDoc(doc(db,"admins",user.uid));
+ return manager.exists()&&manager.data().role==="admin"?"general_manager":"";
+}
+onAuthStateChanged(auth,async user=>{
+ if(!user){show(null);return}
+ try{
+  const role=await resolveRole(user);
+  if(!role){say("loginStatus","هذا الحساب غير مخول لإدارة الاتحاد.");await signOut(auth);show(null);return}
+  show(user);
+  const labels={general_manager:"المدير العام",supervisor:"المشرف العام",administrator:"الإداري"};
+  say("adminLabel",(user.email||"حساب الإدارة")+" · "+labels[role]);
+  document.querySelectorAll("[data-manager-only]").forEach(el=>el.hidden=role!=="general_manager");
+  document.querySelectorAll("[data-staff]").forEach(el=>el.hidden=role==="supervisor");
+  if(role==="supervisor"){
+    document.querySelectorAll(".metric").forEach((el,i)=>{if(i>0)el.hidden=true});
+    say("updatedAt","صلاحيات المشرف العام: إدارة المنشورات والأقسام فقط");
+  } else await loadDashboard();
+ }catch(e){show(null);say("loginStatus","تعذر التحقق من الصلاحيات: "+(e.code||e.message))}
+});
 const sidebar=$("sidebar"),backdrop=$("backdrop");function closeMenu(){sidebar.classList.remove("open");backdrop.classList.remove("show")}
 $("menuBtn").addEventListener("click",()=>{sidebar.classList.add("open");backdrop.classList.add("show")});backdrop.addEventListener("click",closeMenu);sidebar.querySelectorAll("a").forEach(a=>a.addEventListener("click",closeMenu));
 </script>
