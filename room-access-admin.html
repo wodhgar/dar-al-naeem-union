@@ -14,4 +14,5 @@ onAuthStateChanged(auth,async u=>{adminUser=null;$("manage").hidden=true;$("logo
 $("login").addEventListener("submit",async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(x){say("فشل الدخول: "+(x.code||x.message))}});
 $("logout").addEventListener("click",()=>signOut(auth));
 $("badgeForm").addEventListener("submit",async e=>{e.preventDefault();if(!adminUser)return;const uid=$("uid").value.trim();const data={uid,displayName:$("displayName").value.trim(),badge:$("badge").value,active:$("active").checked,updatedAt:serverTimestamp(),updatedBy:adminUser.uid};try{await setDoc(doc(db,"roomAccess",uid),data);say("تم حفظ الشارة والصلاحية.");await load()}catch(x){say("تعذر الحفظ: "+(x.code||x.message))}});
-</script></body></html>
+</script><script type="module" src="access-guard.js"></script>
+</body></html>
