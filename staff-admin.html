@@ -16,7 +16,7 @@
 <section id="rolePanel" hidden><h3>تعيين دور إداري أو مشرف عام</h3><p class="muted">هذه العملية متاحة للمدير العام وحده. لا يمكن تعيين المدير العام من هذه الصفحة؛ حسابه الأعلى يبقى محفوظاً في admins.</p>
 <form id="roleForm"><label for="memberSearch">ابحث عن العضو بالاسم</label><input id="memberSearch" type="search" placeholder="اكتب اسم العضو للبحث..." autocomplete="off"><label for="memberChoice">اختر الحساب الصحيح</label><select id="memberChoice" required><option value="">جارٍ تحميل قائمة الأعضاء...</option></select><p class="muted">يُستخدم المعرّف الفريد داخلياً بعد اختيار العضو، ولن تحتاج إلى نسخه يدوياً. تظهر هنا الحسابات التي لها سجل عضوية أو دور مسجل في الاتحاد.</p><input id="roleUid" type="hidden" required><input id="roleName" type="hidden" required><label>الدور</label><select id="role"><option value="administrator">إداري</option><option value="supervisor">مشرف عام</option></select><label><input id="roleActive" type="checkbox" checked style="width:auto"> تفعيل الدور</label><button>حفظ الصلاحية</button></form><details class="section-list s-green"><summary>قائمة الطاقم والصلاحيات</summary><div class="list-body"><div id="rolesList"></div></div></details></section>
 <section><h3>إيقاف حساب أو رفع الإيقاف</h3><p class="muted">الإيقاف لا يعطّل تسجيل الدخول. الحساب الموقوف على مستوى الموقع يُحوّل إلى صفحة توضح السبب وبها تسجيل خروج. لا يمكن للإداري إيقاف المدير العام أو المشرفين أو الإداريين.</p>
-<form id="banForm"><label>Firebase UID للحساب</label><input id="banUid" minlength="10" required><label>نطاق الإيقاف</label><select id="banScope"><option value="site">الموقع والمشاركة العامة</option><option value="rooms">الغرف</option><option value="forums">المنتديات</option><option value="all">الموقع والغرف والمنتديات</option></select><label>سبب الإيقاف</label><textarea id="banReason" maxlength="500" required></textarea><button class="danger">تفعيل الإيقاف</button></form>
+<form id="banForm"><label for="banSearch">ابحث عن العضو المراد إيقافه بالاسم</label><input id="banSearch" type="search" placeholder="اكتب اسم العضو..." autocomplete="off"><label for="banChoice">اختر العضو</label><select id="banChoice" required><option value="">اختر العضو بعد البحث</option></select><input id="banUid" type="hidden" required><p class="muted">يظهر الاسم في القائمة، ويُستخدم UID داخلياً لتحديد الحساب الصحيح.</p><label>نطاق الإيقاف</label><select id="banScope"><option value="site">الموقع والمشاركة العامة</option><option value="rooms">الغرف</option><option value="forums">المنتديات</option><option value="all">الموقع والغرف والمنتديات</option></select><label>سبب الإيقاف</label><textarea id="banReason" maxlength="500" required></textarea><button class="danger">تفعيل الإيقاف</button></form>
 <div id="banStatus" class="status" role="status"></div><details class="section-list s-red"><summary>سجل الإيقافات ورفع الإيقاف</summary><div class="list-body"><div id="bansList">جارٍ التحميل...</div></div></details>
 <section id="moderationPanel"><h3>إدارة المنتديات والمواضيع والغرف</h3>
 <form id="forumForm"><div class="row"><div><label>اسم منتدى جديد</label><input id="forumName" maxlength="100" minlength="3" required></div><div><label>وصف المنتدى</label><input id="forumDescription" maxlength="300"></div></div><button>إضافة منتدى</button></form>
@@ -57,18 +57,22 @@ async function loadCandidates(){
  staffCandidates=[...byUid.values()].sort((a,b)=>a.name.localeCompare(b.name,"ar"));
  renderCandidates("");
 }
-function renderCandidates(term){
- const select=$("memberChoice"),q=term.trim().toLocaleLowerCase("ar");select.replaceChildren();
+function fillMemberSelect(selectId,term){
+ const select=$(selectId),q=term.trim().toLocaleLowerCase("ar");select.replaceChildren();
  const filtered=staffCandidates.filter(x=>x.name.toLocaleLowerCase("ar").includes(q));
  const first=document.createElement("option");first.value="";first.textContent=filtered.length?"اختر العضو من النتائج":"لا توجد نتائج مطابقة";select.append(first);
  filtered.forEach(x=>{const o=document.createElement("option");o.value=x.uid;o.textContent=x.name+" — "+x.source; o.dataset.name=x.name;select.append(o)});
- $("roleUid").value="";$("roleName").value="";
+ return filtered;
 }
+function renderCandidates(term){fillMemberSelect("memberChoice",term);$("roleUid").value="";$("roleName").value="";}
+function renderBanCandidates(term){fillMemberSelect("banChoice",term);$("banUid").value="";}
 $("memberSearch").addEventListener("input",e=>renderCandidates(e.target.value));
 $("memberChoice").addEventListener("change",e=>{const o=e.target.selectedOptions[0];$("roleUid").value=e.target.value;$("roleName").value=o?.dataset.name||"";});
+$("banSearch").addEventListener("input",e=>renderBanCandidates(e.target.value));
+$("banChoice").addEventListener("change",e=>$("banUid").value=e.target.value);
 async function load(){
+ await loadCandidates();
  if(actorRole==="general_manager"){
-  await loadCandidates();
   const existing=await getDocs(collection(db,"forums"));
   const ids=new Set(existing.docs.map(d=>d.id));
   for(const forum of defaultForums)if(!ids.has(forum.id))await setDoc(doc(db,"forums",forum.id),{name:forum.name,description:forum.description,active:true,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
@@ -76,7 +80,7 @@ async function load(){
  const roles=actorRole==="general_manager"?await getDocs(collection(db,"staffRoles")):null;
  const bans=await getDocs(collection(db,"userBans"));
  $("rolesList").replaceChildren();if(roles)roles.forEach(d=>{const x=d.data(),p=document.createElement("p");p.className="entry";p.textContent=(x.displayName||d.id)+" — "+(x.role==="supervisor"?"مشرف عام":"إداري")+" — "+(x.active?"فعال":"غير فعال")+" — UID: "+d.id;$("rolesList").append(p)});
- $("bansList").replaceChildren();if(bans.empty){$("bansList").textContent="لا توجد حسابات موقوفة."}
+ renderBanCandidates($("banSearch").value);\n $("bansList").replaceChildren();if(bans.empty){$("bansList").textContent="لا توجد حسابات موقوفة."}
  bans.forEach(d=>{const x=d.data(),p=document.createElement("div");p.className="entry";const title=document.createElement("strong");title.textContent=d.id+" — "+(x.active?"موقوف":"تم رفع الإيقاف");const reason=document.createElement("p");reason.textContent="النطاق: "+(x.scope||"غير محدد")+" · السبب: "+(x.reason||"—");const btn=document.createElement("button");btn.type="button";btn.textContent=x.active?"رفع الإيقاف":"إعادة التفعيل";btn.addEventListener("click",async()=>{btn.disabled=true;try{await updateDoc(d.ref,{active:!x.active,updatedAt:serverTimestamp(),updatedBy:actor.uid});await load()}catch(e){say("banStatus","تعذر تحديث الحالة: "+(e.code||e.message));btn.disabled=false}});p.append(title,reason,btn);$("bansList").append(p)});
  await loadModeration();
 }
@@ -99,6 +103,6 @@ onAuthStateChanged(auth,async u=>{actor=u||null;actorRole="";$("workPanel").hidd
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(x){say("status","تعذر تسجيل الدخول: "+(x.code||x.message))}});
 $("logout").addEventListener("click",()=>signOut(auth));
 $("roleForm").addEventListener("submit",async e=>{e.preventDefault();if(actorRole!=="general_manager")return;const uid=$("roleUid").value.trim();if(!uid){say("status","اختر عضواً من قائمة البحث أولاً.");return}if(uid===actor.uid){say("status","لا يمكن تغيير دور حساب المدير العام.");return}try{await setDoc(doc(db,"staffRoles",uid),{uid,displayName:$("roleName").value.trim(),role:$("role").value,active:$("roleActive").checked,updatedAt:serverTimestamp(),updatedBy:actor.uid});say("status","تم حفظ الدور.");await load()}catch(x){say("status","تعذر حفظ الدور: "+(x.code||x.message))}});
-$("banForm").addEventListener("submit",async e=>{e.preventDefault();const uid=$("banUid").value.trim();if(uid===actor.uid){say("banStatus","لا يمكنك إيقاف حسابك من هذه الصفحة.");return}try{await setDoc(doc(db,"userBans",uid),{uid,scope:$("banScope").value,reason:$("banReason").value.trim(),active:true,createdAt:serverTimestamp(),createdBy:actor.uid,updatedAt:serverTimestamp(),updatedBy:actor.uid},{merge:true});say("banStatus","تم تفعيل الإيقاف. سيُحوّل الحساب إلى صفحة الإيقاف عند تحقق الحارس، وستمنع قواعد Firestore العمليات المحظورة.");await load()}catch(x){say("banStatus","تعذر إيقاف الحساب: "+(x.code||x.message))}});
+$("banForm").addEventListener("submit",async e=>{e.preventDefault();const uid=$("banUid").value.trim();if(!uid){say("banStatus","ابحث عن العضو واختره من القائمة أولاً.");return}if(uid===actor.uid){say("banStatus","لا يمكنك إيقاف حسابك من هذه الصفحة.");return}try{await setDoc(doc(db,"userBans",uid),{uid,scope:$("banScope").value,reason:$("banReason").value.trim(),active:true,createdAt:serverTimestamp(),createdBy:actor.uid,updatedAt:serverTimestamp(),updatedBy:actor.uid},{merge:true});say("banStatus","تم تفعيل الإيقاف. سيُحوّل الحساب إلى صفحة الإيقاف عند تحقق الحارس، وستمنع قواعد Firestore العمليات المحظورة.");await load()}catch(x){say("banStatus","تعذر إيقاف الحساب: "+(x.code||x.message))}});
 </script><script type="module" src="access-guard.js"></script>
 </body></html>
