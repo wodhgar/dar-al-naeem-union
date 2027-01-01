@@ -19,7 +19,7 @@ button{font:inherit;border:0;border-radius:8px;padding:10px 17px;background:var(
 button.secondary{background:#eaf5ee;color:var(--d);border:1px solid var(--line)}button.danger{background:#9b3025}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.status{padding:11px 14px;border-radius:8px;background:#fff9e9;border-right:4px solid var(--gold);margin:12px 0}
 .post{border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0;background:#fff}
-.post h3{margin:0;color:var(--d)}.post-meta{font-size:12px;color:var(--muted);margin:5px 0 10px}
+.post h3{margin:0;color:var(--d)}.post-meta{font-size:12px;color:var(--muted);margin:5px 0 10px}\n.admin-fold{border:1px solid var(--line);border-radius:10px;background:#fbfdfb;margin:12px 0;overflow:hidden}.admin-fold>summary{cursor:pointer;list-style:none;padding:13px 15px;background:#eaf5ee;color:var(--d);font-weight:800}.admin-fold>summary::-webkit-details-marker{display:none}.admin-fold>summary::before{content:"＋";display:inline-block;margin-left:9px;color:var(--g)}.admin-fold[open]>summary::before{content:"－"}.fold-content{padding:8px 12px}.result-card{border-right:4px solid var(--gold)}.post p{line-height:1.9;margin:10px 0;overflow-wrap:anywhere}
 .pill{display:inline-block;padding:2px 9px;border-radius:20px;background:#eaf5ee;color:var(--d);font-size:12px;font-weight:700;margin-left:5px}
 .hidden{display:none!important}.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.site-link{display:inline-block;background:var(--gold);color:var(--deep);padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:800}.site-link:hover{background:#fff;color:var(--green)}
 @media(max-width:650px){.grid{grid-template-columns:1fr}.card{padding:15px}}
@@ -65,10 +65,11 @@ button.secondary{background:#eaf5ee;color:var(--d);border:1px solid var(--line)}
 <form id="contestAdminForm"><h3>إنشاء مسابقة</h3><label for="contestTitle">عنوان المسابقة *</label><input id="contestTitle" maxlength="180" required><label for="contestCategory">نوع المسابقة</label><select id="contestCategory"><option>ثقافية</option><option>تعليمية</option><option>رياضية</option><option>مواهب وإبداع</option><option>مبادرات مجتمعية</option><option>تحديات الشباب</option></select><label for="contestDescription">الشروط والتفاصيل *</label><textarea id="contestDescription" rows="4" required></textarea><label for="contestImage">رابط صورة (اختياري)</label><input id="contestImage" type="url" placeholder="https://..."><label for="contestEnd">آخر موعد للمشاركة</label><input id="contestEnd" type="date"><div class="actions"><button type="submit">نشر المسابقة</button></div><div id="contestAdminStatus" class="status"></div></form>
 </div>
 <div class="actions"><button type="button" class="secondary" id="refreshEngagementAdmin">تحديث بيانات التفاعل</button></div>
-<h3>الاستطلاعات المنشورة</h3><div id="adminPollList">جارٍ التحميل...</div>
-<h3>المسابقات المنشورة</h3><div id="adminContestList">جارٍ التحميل...</div>
-<h3>مشاركات المسابقات بانتظار المراجعة</h3><div id="adminSubmissionList">جارٍ التحميل...</div>
-<h3>أفكار المجتمع بانتظار المراجعة</h3><div id="adminIdeaList">جارٍ التحميل...</div>
+<details class="admin-fold"><summary>استطلاعات الرأي — المنشورات</summary><div class="fold-content" id="adminPollList">جارٍ التحميل...</div></details>
+<details class="admin-fold"><summary>استطلاعات الرأي — النتائج</summary><div class="fold-content" id="adminPollResultsList">جارٍ التحميل...</div></details>
+<details class="admin-fold"><summary>المسابقات — المنشورات</summary><div class="fold-content" id="adminContestList">جارٍ التحميل...</div></details>
+<details class="admin-fold"><summary>المسابقات — النتائج والمشاركات</summary><div class="fold-content" id="adminSubmissionList">جارٍ التحميل...</div></details>
+<details class="admin-fold"><summary>أفكار المجتمع بانتظار المراجعة</summary><div class="fold-content" id="adminIdeaList">جارٍ التحميل...</div></details>
 </div>
 </section>
 <div id="globalStatus" class="status hidden" role="status"></div>
@@ -191,4 +192,4 @@ $("migrateCategoriesBtn").addEventListener("click",async()=>{
 });
 $("filterCategory").addEventListener("change",renderPosts);$("filterStatus").addEventListener("change",renderPosts);
 resetForm();
-</script><script type="module" src="admin-competitions.js?v=20270101-2"></script></body></html>
+</script><script type="module" src="admin-competitions.js?v=20270101-3"></script></body></html>
