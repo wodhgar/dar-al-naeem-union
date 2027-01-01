@@ -39,6 +39,14 @@
     @media(max-width:700px){#siteNavigation{justify-content:flex-start;gap:2px;padding:6px}#siteNavigation a,#siteNavigation summary{font-size:12px;padding:6px 8px}#siteNavigation .nav-menu{position:fixed;right:8px;left:8px;top:auto;max-height:60vh}}
   `;
   document.head.appendChild(style);
+  // فحص الإيقاف المركزي للحسابات المسجلة
+  if (!document.querySelector('script[data-access-guard]')) {
+    const guard = document.createElement("script");
+    guard.type = "module";
+    guard.src = "access-guard.js";
+    guard.dataset.accessGuard = "true";
+    document.head.appendChild(guard);
+  }
   const nav = document.getElementById("siteNavigation");
   if (!nav) return;
   groups.forEach(group => {
