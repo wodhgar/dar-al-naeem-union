@@ -25,6 +25,10 @@
     { label: "اتصل بنا", href: "contact.html", single: true },
     { label: "مركز القيادة", href: "admin-center.html", single: true, admin: true }
   ];
+  const visual = document.createElement("link");
+  visual.rel = "stylesheet";
+  visual.href = "visual-system.css";
+  document.head.appendChild(visual);
   const style = document.createElement("style");
   style.textContent = `
     #siteNavigation{position:sticky;top:0;z-index:1000;background:#0d5c28;border-bottom:4px solid #d8ad55;padding:8px 10px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;font-family:Cairo,Tahoma,Arial,sans-serif;direction:rtl}
