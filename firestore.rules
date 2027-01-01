@@ -21,10 +21,10 @@ service cloud.firestore {
       return staffRole()
         && get(/databases/$(database)/documents/staffRoles/$(request.auth.uid)).data.role == "administrator";
     }
-    function canPublishPosts() { return isAdmin() || isSupervisor(); }
-    function canDeletePosts() { return isAdmin() || isStaffAdmin(); }
-    function canModerateRoomsAndForums() { return isAdmin() || isStaffAdmin(); }
-    function canManageEngagement() { return isAdmin(); }
+    function canPublishPosts() { return notSuspended() && (isAdmin() || isSupervisor()); }
+    function canDeletePosts() { return notSuspended() && (isAdmin() || isStaffAdmin()); }
+    function canModerateRoomsAndForums() { return notSuspended() && (isAdmin() || isStaffAdmin()); }
+    function canManageEngagement() { return notSuspended() && isAdmin(); }
     function isSuspended() {
       return signedIn()
         && !isAdmin()
