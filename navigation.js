@@ -23,7 +23,7 @@
     ]},
     { label: "المقترحات والشكاوى", href: "suggestions.html", single: true },
     { label: "اتصل بنا", href: "contact.html", single: true },
-    { label: "لوحة الإدارة", href: "admin.html", single: true, admin: true }
+    { label: "مركز القيادة", href: "admin-center.html", single: true, admin: true }
   ];
   const style = document.createElement("style");
   style.textContent = `
