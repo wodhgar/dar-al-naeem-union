@@ -86,6 +86,19 @@ service cloud.firestore {
         && !exists(/databases/$(database)/documents/admins/$(uid));
     }
 
+    // موافقة المستخدم على شروط الموقع: سجل شخصي غير قابل للتعديل أو الحذف من العميل.
+    match /userAgreements/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list: if false;
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(["uid","version","acceptedAt"])
+        && request.resource.data.uid == uid
+        && request.resource.data.version == "2027-01-02-v1"
+        && request.resource.data.acceptedAt == request.time;
+      allow update, delete: if false;
+    }
+
     // سجل تشغيلي أولي: إنشاء فقط، ولا يسمح بتعديل السجلات أو حذفها من العميل.
     // السجل الخادمي عبر Cloud Functions يظل الخيار الأقوى لمقاومة العبث.
     match /adminAuditLogs/{logId} {
