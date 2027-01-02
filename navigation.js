@@ -44,7 +44,7 @@
   `;
   document.head.appendChild(style);
   // فحص الإيقاف المركزي للحسابات المسجلة
-  if (!document.querySelector('script[data-access-guard]')) {
+  if (!document.querySelector('script[data-access-guard], script[src*="access-guard.js"]')) {
     const guard = document.createElement("script");
     guard.type = "module";
     guard.src = "access-guard.js";
