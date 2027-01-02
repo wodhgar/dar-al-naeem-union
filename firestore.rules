@@ -87,6 +87,29 @@ service cloud.firestore {
         && !exists(/databases/$(database)/documents/admins/$(uid));
     }
 
+    // طلبات العضوية: المستخدم ينشئ طلبه مرة واحدة ويقرأ طلبه فقط؛ الإدارة وحدها تراجع وتعتمد.
+    match /membershipApplications/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(["uid","displayName","email","status","createdAt"])
+        && request.resource.data.uid == uid
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() >= 2
+        && request.resource.data.displayName.size() <= 80
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.status == "pending"
+        && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status","reviewedAt","reviewedBy"])
+        && request.resource.data.status in ["approved","rejected"]
+        && request.resource.data.reviewedBy == request.auth.uid
+        && request.resource.data.reviewedAt == request.time;
+      allow delete: if false;
+    }
+
     // موافقة المستخدم على شروط الموقع: سجل شخصي غير قابل للتعديل أو الحذف من العميل.
     match /userAgreements/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;
